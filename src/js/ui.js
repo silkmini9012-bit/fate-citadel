@@ -773,7 +773,7 @@
       G.autoSummon = true; G.autoMerge = true;
       G.startWave(w);
       G.phase = 'play';
-      if (q.indexOf('boost=1') >= 0) {
+      if (q.indexOf('boost=') >= 0) {
         var pool = ['apprentice', 'shield', 'flame', 'frost', 'storm', 'shadow', 'angel', 'dragon'];
         G.board = new Array(12).fill(null);
         for (var bi = 0; bi < 12; bi++) {
