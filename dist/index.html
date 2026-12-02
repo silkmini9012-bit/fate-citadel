@@ -159,13 +159,18 @@ img{display:block}
 .tut-target{position:relative;z-index:30;animation:tutPulse 1.1s infinite}
 @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,220,120,.0),0 0 16px rgba(255,210,90,.5)}
   50%{box-shadow:0 0 0 4px rgba(255,220,120,.35),0 0 26px rgba(255,210,90,.85)}}
-#coach{position:absolute;left:8px;right:8px;top:6px;z-index:20;display:none;
-  background:linear-gradient(160deg,rgba(28,20,44,.97),rgba(14,10,24,.97));
-  border:1px solid #6b5390;border-radius:10px;padding:8px 10px;box-shadow:0 8px 26px rgba(0,0,0,.7),0 0 18px rgba(150,90,255,.3)}
+#coach{position:fixed;left:0;right:0;margin:0 auto;width:min(348px,92vw);
+  bottom:calc(104px + env(safe-area-inset-bottom));z-index:40;display:none;
+  background:linear-gradient(160deg,rgba(34,24,54,.98),rgba(15,11,26,.98));
+  border:1px solid #8a6cc0;border-radius:10px;padding:8px 34px 8px 11px;
+  box-shadow:0 10px 30px rgba(0,0,0,.75),0 0 20px rgba(150,90,255,.35)}
+#coach::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-9px;
+  border:9px solid transparent;border-top-color:#8a6cc0;border-bottom:0}
 #coach.show{display:block;animation:coachIn .25s ease-out}
-#coach .step{font-size:9px;color:#c9a8ff;letter-spacing:2px;margin-bottom:2px}
-#coach .txt{font-size:11.5px;line-height:1.45;color:#efe8ff}
-#coach .skip{position:absolute;right:8px;top:6px;font-size:9px;color:#8f84ab;padding:2px}
+#coach .step{font-size:8.5px;color:#c9a8ff;letter-spacing:2px;margin-bottom:1px}
+#coach .txt{font-size:11px;line-height:1.4;color:#efe8ff}
+#coach .txt b{color:#ffd479}
+#coach .skip{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:9px;color:#8f84ab;padding:4px 5px;border:1px solid #3a2f52;border-radius:5px}
 @keyframes coachIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ---------- OVERLAYS ---------- */
@@ -340,13 +345,14 @@ img{display:block}
     <div id="bossBar"><div class="nm"><b id="bossName">심연의 마왕</b><span id="bossHp">100%</span></div><div class="tr"><i id="bossFill"></i></div></div>
     <div id="combo"><div class="n">0</div><div class="l">COMBO</div></div>
     <div id="waveBanner"><div class="big">웨이브 1</div><div class="small">잿빛 성채</div></div>
-    <div id="coach"><div class="step">STEP 1 / 3</div><div class="txt">…</div><button class="skip">건너뛰기</button></div>
   </section>
 
   <section id="boardSec">
     <div id="recipeBar"><div class="rl"><span id="recipeText">각성의 제단</span></div><div class="rr" id="recipeCount">0/3</div></div>
     <div id="board"></div>
   </section>
+
+  <div id="coach"><div class="step">STEP 1 / 3</div><div class="txt">…</div><button class="skip">건너뛰기</button></div>
 
   <footer id="actions">
     <button id="btnSummon" class="act summon">
