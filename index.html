@@ -2600,6 +2600,12 @@ img{display:block}
     });
     $('blessing').classList.add('show');
     sfx('unlock');
+    if (global.DEV_AUTO) {
+      setTimeout(function () {
+        var first = row.querySelector('.bl');
+        if (first && $('blessing').classList.contains('show')) first.click();
+      }, 400);
+    }
   }
 
   function hideTransient() {
@@ -3099,7 +3105,7 @@ img{display:block}
       if (q.indexOf('tut=1') >= 0) return true;
       var m = /[?&]w=(\d+)/.exec(q);
       var w = m ? Math.max(1, Math.min(60, parseInt(m[1], 10))) : 1;
-      G.souls = 900; G.runes = 60;
+      G.souls = 900; G.runes = 60; global.DEV_AUTO = true;
       G.autoSummon = true; G.autoMerge = true;
       G.startWave(w);
       G.phase = 'play';
