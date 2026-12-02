@@ -332,6 +332,10 @@
       var kind = pool[Math.floor(this.rng() * pool.length) % pool.length];
       this.spawnQueue.push({ kind: kind, elite: (w >= 5 && i > 2 && i % 6 === 0), info: info });
     }
+    if (this.rng() < 0.42) {
+      var ti = Math.floor(this.rng() * Math.max(1, this.spawnQueue.length));
+      this.spawnQueue.splice(ti, 0, { kind: 'goblin', treasure: true, info: info });
+    }
     this.spawnT = 1.2;
     this.bossPending = !!info.boss;
     this.bossIntro = 0;
@@ -339,7 +343,7 @@
     if (info.boss) this.emit({ t: 'bossWarn' });
   };
 
-  Game.prototype.spawnEnemy = function (kind, elite, info) {
+  Game.prototype.spawnEnemy = function (kind, elite, info, treasure) {
     var m = F.MONSTERS[kind] || F.MONSTERS.goblin;
     var hp = m.hp * (info ? info.hp : 1) * (elite ? 1.9 : 1) * (F.BAL ? F.BAL.hp : 1);
     var e = {
@@ -347,8 +351,9 @@
       hp: hp, maxHp: hp, x: 408 + this.rng() * 40,
       y: F.STAGE.enemyY + (this.rng() * 10 - 5),
       spd: m.spd * (elite ? 0.9 : 1), dmg: m.dmg, size: m.size * (elite ? 1.18 : 1),
-      slow: 0, hitT: 0, boss: !!m.boss, armor: m.armor || 1, souls: m.souls
+      slow: 0, hitT: 0, boss: !!m.boss, armor: m.armor || 1, souls: m.souls, treasure: !!treasure
     };
+    if (treasure) { e.hp = e.maxHp = hp * 0.55; e.spd = m.spd * 1.55; e.size = m.size * 0.82; e.souls = 6; }
     if (m.boss) { e.y = F.STAGE.bossY; e.x = 440; this.boss = e; this.emit({ t: 'boss', name: m.name }); }
     this.enemies.push(e);
     return e;
@@ -375,7 +380,8 @@
     this.souls += gain;
     this.streak++; this.streakT = 1.6;
     this.combo = Math.min(99, this.combo + 1); this.comboT = 1.8;
-    this.emit({ t: 'kill', x: e.x, y: e.y, kind: e.kind, souls: gain, boss: e.boss, elite: e.elite, combo: this.combo });
+    if (e.treasure) { this.runes += 2; gain += 4; this.souls += 4; }
+    this.emit({ t: 'kill', x: e.x, y: e.y, kind: e.kind, souls: gain, boss: e.boss, elite: e.elite, combo: this.combo, treasure: !!e.treasure });
     if (e.boss) this.boss = null;
     if (this.waveKills === 5 && !this.rewarded.k5) { this.rewarded.k5 = 1; this.souls += 2; this.emit({ t: 'streak', n: 5 }); }
     if (this.waveKills === 10 && !this.rewarded.k10) { this.rewarded.k10 = 1; this.souls += 4; this.emit({ t: 'streak', n: 10 }); }
@@ -492,7 +498,7 @@
         var firstInfo = this.spawnQueue[0].info || F.waveInfo(this.wave);
         for (var p = 0; p < pack && this.spawnQueue.length; p++) {
           var item = this.spawnQueue.shift();
-          this.spawnEnemy(item.kind, item.elite, item.info || F.waveInfo(this.wave));
+          this.spawnEnemy(item.kind, item.elite, item.info || F.waveInfo(this.wave), item.treasure);
         }
         var baseGap = clamp(2.5 - this.wave * 0.06, 1.25, 2.5);
         this.spawnT = baseGap * (0.82 + this.rng() * 0.4);

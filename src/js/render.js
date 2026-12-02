@@ -400,7 +400,7 @@
           break;
         }
         case 'kill':
-          this.burst(e.x, e.y - 14, e.boss ? 40 : 10, e.boss ? '#ff9a3c' : '#9fd4ff', e.boss ? 240 : 110, 0.6, 60, 2.2);
+          this.burst(e.x, e.y - 14, e.treasure ? 22 : (e.boss ? 40 : 10), e.treasure ? '#ffd479' : (e.boss ? '#ff9a3c' : '#9fd4ff'), e.boss ? 240 : 110, 0.6, 60, 2.2);
           this.nums.push({ x: e.x, y: e.y - 30, vy: -30, life: 0.7, max: 0.7, text: '+' + e.souls, color: '#8fe6ff', size: 11 });
           if (e.boss) { this.shake = 10; this.flash = 0.3; this.flashColor = '#ff9a3c'; }
           break;
@@ -513,6 +513,14 @@
     var size = e.size;
     var bob = Math.sin(t * 7 + e.uid) * (e.boss ? 1.4 : 1.0);
     var y = e.y + bob;
+    if (e.treasure) {
+      var tg2 = ctx.createRadialGradient(e.x, e.y - size * 0.4, 2, e.x, e.y - size * 0.4, size * 0.7);
+      tg2.addColorStop(0, 'rgba(255,210,90,.4)');
+      tg2.addColorStop(1, 'rgba(255,180,40,0)');
+      ctx.fillStyle = tg2;
+      ctx.beginPath(); ctx.arc(e.x, e.y - size * 0.4, size * 0.7, 0, Math.PI * 2); ctx.fill();
+      if (Math.random() < 0.25) this.add({ x: e.x + rnd(-8, 8), y: e.y - 10, vx: rnd(-10, 10), vy: rnd(-30, -12), life: 0.6, color: '#ffe08a', g: -4, s: 1.8 });
+    }
     this.drawShadow(ctx, e.x, e.y + 3, size * 0.5, 0.45);
     if (im) {
       var hh = size, ww = hh * im.width / im.height;
@@ -542,6 +550,13 @@
     if (e.slow > 0) {
       ctx.fillStyle = 'rgba(140,220,255,.45)';
       ctx.beginPath(); ctx.ellipse(e.x, e.y + 1, size * 0.34, size * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (e.treasure) {
+      ctx.fillStyle = '#ffd479';
+      ctx.font = '700 11px "Galmuri11",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('!', e.x, y - size - 5);
+      ctx.textAlign = 'left';
     }
     // elite crown
     if (e.elite) {

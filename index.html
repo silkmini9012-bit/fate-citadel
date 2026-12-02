@@ -958,6 +958,10 @@ img{display:block}
       var kind = pool[Math.floor(this.rng() * pool.length) % pool.length];
       this.spawnQueue.push({ kind: kind, elite: (w >= 5 && i > 2 && i % 6 === 0), info: info });
     }
+    if (this.rng() < 0.42) {
+      var ti = Math.floor(this.rng() * Math.max(1, this.spawnQueue.length));
+      this.spawnQueue.splice(ti, 0, { kind: 'goblin', treasure: true, info: info });
+    }
     this.spawnT = 1.2;
     this.bossPending = !!info.boss;
     this.bossIntro = 0;
@@ -965,7 +969,7 @@ img{display:block}
     if (info.boss) this.emit({ t: 'bossWarn' });
   };
 
-  Game.prototype.spawnEnemy = function (kind, elite, info) {
+  Game.prototype.spawnEnemy = function (kind, elite, info, treasure) {
     var m = F.MONSTERS[kind] || F.MONSTERS.goblin;
     var hp = m.hp * (info ? info.hp : 1) * (elite ? 1.9 : 1) * (F.BAL ? F.BAL.hp : 1);
     var e = {
@@ -973,8 +977,9 @@ img{display:block}
       hp: hp, maxHp: hp, x: 408 + this.rng() * 40,
       y: F.STAGE.enemyY + (this.rng() * 10 - 5),
       spd: m.spd * (elite ? 0.9 : 1), dmg: m.dmg, size: m.size * (elite ? 1.18 : 1),
-      slow: 0, hitT: 0, boss: !!m.boss, armor: m.armor || 1, souls: m.souls
+      slow: 0, hitT: 0, boss: !!m.boss, armor: m.armor || 1, souls: m.souls, treasure: !!treasure
     };
+    if (treasure) { e.hp = e.maxHp = hp * 0.55; e.spd = m.spd * 1.55; e.size = m.size * 0.82; e.souls = 6; }
     if (m.boss) { e.y = F.STAGE.bossY; e.x = 440; this.boss = e; this.emit({ t: 'boss', name: m.name }); }
     this.enemies.push(e);
     return e;
@@ -1001,7 +1006,8 @@ img{display:block}
     this.souls += gain;
     this.streak++; this.streakT = 1.6;
     this.combo = Math.min(99, this.combo + 1); this.comboT = 1.8;
-    this.emit({ t: 'kill', x: e.x, y: e.y, kind: e.kind, souls: gain, boss: e.boss, elite: e.elite, combo: this.combo });
+    if (e.treasure) { this.runes += 2; gain += 4; this.souls += 4; }
+    this.emit({ t: 'kill', x: e.x, y: e.y, kind: e.kind, souls: gain, boss: e.boss, elite: e.elite, combo: this.combo, treasure: !!e.treasure });
     if (e.boss) this.boss = null;
     if (this.waveKills === 5 && !this.rewarded.k5) { this.rewarded.k5 = 1; this.souls += 2; this.emit({ t: 'streak', n: 5 }); }
     if (this.waveKills === 10 && !this.rewarded.k10) { this.rewarded.k10 = 1; this.souls += 4; this.emit({ t: 'streak', n: 10 }); }
@@ -1118,7 +1124,7 @@ img{display:block}
         var firstInfo = this.spawnQueue[0].info || F.waveInfo(this.wave);
         for (var p = 0; p < pack && this.spawnQueue.length; p++) {
           var item = this.spawnQueue.shift();
-          this.spawnEnemy(item.kind, item.elite, item.info || F.waveInfo(this.wave));
+          this.spawnEnemy(item.kind, item.elite, item.info || F.waveInfo(this.wave), item.treasure);
         }
         var baseGap = clamp(2.5 - this.wave * 0.06, 1.25, 2.5);
         this.spawnT = baseGap * (0.82 + this.rng() * 0.4);
@@ -1869,7 +1875,7 @@ img{display:block}
           break;
         }
         case 'kill':
-          this.burst(e.x, e.y - 14, e.boss ? 40 : 10, e.boss ? '#ff9a3c' : '#9fd4ff', e.boss ? 240 : 110, 0.6, 60, 2.2);
+          this.burst(e.x, e.y - 14, e.treasure ? 22 : (e.boss ? 40 : 10), e.treasure ? '#ffd479' : (e.boss ? '#ff9a3c' : '#9fd4ff'), e.boss ? 240 : 110, 0.6, 60, 2.2);
           this.nums.push({ x: e.x, y: e.y - 30, vy: -30, life: 0.7, max: 0.7, text: '+' + e.souls, color: '#8fe6ff', size: 11 });
           if (e.boss) { this.shake = 10; this.flash = 0.3; this.flashColor = '#ff9a3c'; }
           break;
@@ -1982,6 +1988,14 @@ img{display:block}
     var size = e.size;
     var bob = Math.sin(t * 7 + e.uid) * (e.boss ? 1.4 : 1.0);
     var y = e.y + bob;
+    if (e.treasure) {
+      var tg2 = ctx.createRadialGradient(e.x, e.y - size * 0.4, 2, e.x, e.y - size * 0.4, size * 0.7);
+      tg2.addColorStop(0, 'rgba(255,210,90,.4)');
+      tg2.addColorStop(1, 'rgba(255,180,40,0)');
+      ctx.fillStyle = tg2;
+      ctx.beginPath(); ctx.arc(e.x, e.y - size * 0.4, size * 0.7, 0, Math.PI * 2); ctx.fill();
+      if (Math.random() < 0.25) this.add({ x: e.x + rnd(-8, 8), y: e.y - 10, vx: rnd(-10, 10), vy: rnd(-30, -12), life: 0.6, color: '#ffe08a', g: -4, s: 1.8 });
+    }
     this.drawShadow(ctx, e.x, e.y + 3, size * 0.5, 0.45);
     if (im) {
       var hh = size, ww = hh * im.width / im.height;
@@ -2011,6 +2025,13 @@ img{display:block}
     if (e.slow > 0) {
       ctx.fillStyle = 'rgba(140,220,255,.45)';
       ctx.beginPath(); ctx.ellipse(e.x, e.y + 1, size * 0.34, size * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    if (e.treasure) {
+      ctx.fillStyle = '#ffd479';
+      ctx.font = '700 11px "Galmuri11",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('!', e.x, y - size - 5);
+      ctx.textAlign = 'left';
     }
     // elite crown
     if (e.elite) {
@@ -2657,6 +2678,7 @@ img{display:block}
           break;
         case 'kill':
           if (e.boss) hitstop = Math.max(hitstop, 0.16);
+          if (e.treasure) { toast('황금 고블린 처치! 마석 +2'); sfx('unlock'); }
           break;
         case 'boss':
           sfx('boss');

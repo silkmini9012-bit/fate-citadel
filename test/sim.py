@@ -16,7 +16,7 @@ function runOne(seed, policy) {
   g.startWave(1);
   var maxWave = 1;
   while (guard++ < 30*60*30) {           // 30 minutes max
-    if (g.phase === 'over') break;
+    if (g.phase === 'over' || g.phase === 'victory') break;
     if (g.phase === 'bless') { g.setBlessing(policy.bless || 'wrath'); continue; }
     t += dt;
     summonT -= dt; mergeT -= dt; gambleT -= dt;
@@ -35,7 +35,7 @@ function runOne(seed, policy) {
     if (g.wave > maxWave) maxWave = g.wave;
   }
   return {
-    wave: g.wave, maxWave: maxWave, time: Math.round(t), gate: g.gate,
+    wave: g.wave, maxWave: maxWave, time: Math.round(t), gate: g.gate, win: g.phase === 'victory',
     kills: g.kills, summons: g.stats.summons, merges: g.stats.merges,
     mythics: g.stats.mythics, units: g.boardCount(), runes: g.runes,
     souls: Math.round(g.souls), ok: isFinite(g.gate) && isFinite(g.souls)
@@ -55,7 +55,7 @@ def main():
         rows.append(json.loads(r))
     ok = [r for r in rows if r['ok']]
     waves = [r['maxWave'] for r in ok]
-    clear15 = sum(1 for w in waves if w >= 16)
+    clear15 = sum(1 for r in ok if r['win'])
     times = [r['time'] for r in ok]
     print(f"runs={n} finite={len(ok)}")
     print(f"wave  median={statistics.median(waves):.0f}  min={min(waves)}  max={max(waves)}  clear15={clear15}/{len(ok)} ({clear15/len(ok)*100:.0f}%)")

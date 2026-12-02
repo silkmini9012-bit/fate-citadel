@@ -366,6 +366,7 @@
           break;
         case 'kill':
           if (e.boss) hitstop = Math.max(hitstop, 0.16);
+          if (e.treasure) { toast('황금 고블린 처치! 마석 +2'); sfx('unlock'); }
           break;
         case 'boss':
           sfx('boss');
