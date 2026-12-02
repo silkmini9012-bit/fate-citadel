@@ -11,27 +11,27 @@
   ];
 
   var HEROES = {
-    apprentice: { id: 'apprentice', name: '견습 검사', short: '검사', rarity: 0, atk: 7,  cd: 0.82, fx: 'slash',  art: 'hero_apprentice', flip: false,
+    apprentice: { id: 'apprentice', name: '견습 검사', short: '검사', rarity: 0, atk: 7,  cd: 0.82, fx: 'slash',  art: 'hero_apprentice', flip: false, syn: 'blade',
       tag: '근접 · 연격', desc: '낡은 검을 쥔 마지막 지원병. 빠른 연격으로 앞선 적을 베어낸다.' },
-    shield:     { id: 'shield',     name: '수호 방패병', short: '방패', rarity: 0, atk: 5,  cd: 1.0,  fx: 'bash',   art: 'hero_shield', flip: false,
+    shield:     { id: 'shield',     name: '수호 방패병', short: '방패', rarity: 0, atk: 5,  cd: 1.0,  fx: 'bash',   art: 'hero_shield', flip: false, syn: 'guard',
       tag: '근접 · 성벽 수리', desc: '성문을 등지고 선 방패. 9초마다 성벽을 1 수리한다.' },
-    flame:      { id: 'flame',      name: '화염 술사', short: '화염', rarity: 1, atk: 12, cd: 1.32, fx: 'fire',   art: 'hero_flame', flip: false,
+    flame:      { id: 'flame',      name: '화염 술사', short: '화염', rarity: 1, atk: 12, cd: 1.32, fx: 'fire',   art: 'hero_flame', flip: false, syn: 'flame',
       tag: '광역 · 폭발', desc: '성문을 태워버린 자의 불꽃을 다룬다. 착탄점 주변을 태운다.' },
-    frost:      { id: 'frost',      name: '서리 궁수', short: '서리', rarity: 1, atk: 10, cd: 1.02, fx: 'ice',    art: 'hero_frost', flip: true,
+    frost:      { id: 'frost',      name: '서리 궁수', short: '서리', rarity: 1, atk: 10, cd: 1.02, fx: 'ice',    art: 'hero_frost', flip: true, syn: 'frost',
       tag: '감속 · 관통', desc: '얼어붙은 화살로 적을 늦춘다. 느려진 적은 성문에 늦게 닿는다.' },
-    storm:      { id: 'storm',      name: '번개 성기사', short: '번개', rarity: 2, atk: 20, cd: 1.42, fx: 'chain',  art: 'hero_storm', flip: false,
+    storm:      { id: 'storm',      name: '번개 성기사', short: '번개', rarity: 2, atk: 20, cd: 1.42, fx: 'chain',  art: 'hero_storm', flip: false, syn: 'storm',
       tag: '연쇄 · 3인', desc: '창끝의 번개가 적 3인을 꿰뚫는다.' },
-    shadow:     { id: 'shadow',     name: '암흑 암살자', short: '암살', rarity: 2, atk: 16, cd: 0.82, fx: 'slash',  art: 'hero_shadow', flip: false,
+    shadow:     { id: 'shadow',     name: '암흑 암살자', short: '암살', rarity: 2, atk: 16, cd: 0.82, fx: 'slash',  art: 'hero_shadow', flip: false, syn: 'shadow',
       tag: '치명 25%', desc: '그림자에서 나타나 급소를 노린다. 치명타 확률이 두 배다.' },
-    angel:      { id: 'angel',      name: '천상 대천사', short: '천사', rarity: 3, atk: 34, cd: 1.5,  fx: 'holy',   art: 'hero_angel', flip: false,
+    angel:      { id: 'angel',      name: '천상 대천사', short: '천사', rarity: 3, atk: 34, cd: 1.5,  fx: 'holy',   art: 'hero_angel', flip: false, syn: 'holy',
       tag: '광역 · 성벽 회복', desc: '성광이 적을 태우고 성문을 2 수리한다.' },
-    dragon:     { id: 'dragon',     name: '용사냥꾼', short: '용사', rarity: 3, atk: 46, cd: 1.68, fx: 'pierce', art: 'hero_dragon', flip: false,
+    dragon:     { id: 'dragon',     name: '용사냥꾼', short: '용사', rarity: 3, atk: 46, cd: 1.68, fx: 'pierce', art: 'hero_dragon', flip: false, syn: 'blade',
       tag: '관통 · 2인', desc: '용의 뼈로 벼린 대검. 앞선 적 둘을 한 번에 가른다.' },
-    abyss:      { id: 'abyss',      name: '심연의 파멸자', short: '파멸', rarity: 4, atk: 74, cd: 1.45, fx: 'meteor', art: 'hero_abyss', flip: false, tint: 'red',
+    abyss:      { id: 'abyss',      name: '심연의 파멸자', short: '파멸', rarity: 4, atk: 74, cd: 1.45, fx: 'meteor', art: 'hero_abyss', flip: false, tint: 'red', syn: 'shadow',
       tag: '신화 · 유성 낙하', desc: '심연이 보낸 파멸. 모든 공격이 유성처럼 떨어진다.' },
-    frostlord:  { id: 'frostlord',  name: '서리의 군주', short: '빙군', rarity: 4, atk: 66, cd: 1.45, fx: 'blizzard', art: 'hero_abyss', flip: false, tint: 'cyan',
+    frostlord:  { id: 'frostlord',  name: '서리의 군주', short: '빙군', rarity: 4, atk: 66, cd: 1.45, fx: 'blizzard', art: 'hero_abyss', flip: false, tint: 'cyan', syn: 'frost',
       tag: '신화 · 빙결 폭풍', desc: '전장을 얼려버리는 군주. 맞은 적은 모두 얼어붙는다.' },
-    judge:      { id: 'judge',      name: '황금의 심판자', short: '심판', rarity: 4, atk: 70, cd: 1.35, fx: 'judgement', art: 'hero_abyss', flip: false, tint: 'gold',
+    judge:      { id: 'judge',      name: '황금의 심판자', short: '심판', rarity: 4, atk: 70, cd: 1.35, fx: 'judgement', art: 'hero_abyss', flip: false, tint: 'gold', syn: 'holy',
       tag: '신화 · 심판의 빛', desc: '빛의 기둥이 적을 심판하고 성문을 3 수리한다.' }
   };
 
@@ -56,6 +56,17 @@
     { id: 'r1', out: 'abyss',     parts: ['flame', 'storm', 'shadow'],  name: '심연의 파멸자' },
     { id: 'r2', out: 'frostlord', parts: ['frost', 'shield', 'angel'],  name: '서리의 군주' },
     { id: 'r3', out: 'judge',     parts: ['apprentice', 'dragon', 'angel'], name: '황금의 심판자' }
+  ];
+
+  // ---- v1.5 영웅 시너지 (같은 계열 2기부터) ----
+  var SYNERGIES = [
+    { id: 'flame',  name: '화염 연쇄',   icon: '🔥', need: 2, tag: 'flame',  kind: 'atk',     v: 0.03, color: '#ff8a3a', desc: '모든 아군 공격력 +3%' },
+    { id: 'storm',  name: '번개의 공명', icon: '⚡', need: 2, tag: 'storm',  kind: 'aspd',    v: 0.03, color: '#9fd4ff', desc: '모든 아군 공격 속도 +3%' },
+    { id: 'frost',  name: '서리의 속박', icon: '❄', need: 2, tag: 'frost',  kind: 'slow',    v: 0.04, color: '#8fe6ff', desc: '적 이동 속도 -4%' },
+    { id: 'holy',   name: '천상의 가호', icon: '✦', need: 2, tag: 'holy',   kind: 'guard',   v: 0.05, color: '#ffe9a0', desc: '성문 피해 -5%' },
+    { id: 'shadow', name: '심연의 사냥', icon: '☠', need: 2, tag: 'shadow', kind: 'critdmg', v: 0.08, color: '#ff6070', desc: '치명타 피해 +8%' },
+    { id: 'guard',  name: '철벽 진형',   icon: '▣', need: 2, tag: 'guard',  kind: 'guard',   v: 0.04, color: '#b9aed6', desc: '성문 피해 -4%' },
+    { id: 'blade',  name: '검의 합창',   icon: '⚔', need: 2, tag: 'blade',  kind: 'atk',     v: 0.02, color: '#ded4f5', desc: '모든 아군 공격력 +2%' }
   ];
 
   var BLESSINGS = [
@@ -115,7 +126,7 @@
 
   global.FATE = {
     RARITY: RARITY, HEROES: HEROES, HERO_LIST: HERO_LIST, SUMMON_POOL: SUMMON_POOL,
-    MONSTERS: MONSTERS, RECIPES: RECIPES, BLESSINGS: BLESSINGS, CHAPTERS: CHAPTERS,
+    MONSTERS: MONSTERS, RECIPES: RECIPES, BLESSINGS: BLESSINGS, CHAPTERS: CHAPTERS, SYNERGIES: SYNERGIES,
     waveInfo: waveInfo, wavePool: wavePool, BAL: BAL, STAGE: STAGE, slotPos: slotPos,
     unitRarity: unitRarity, unitAtk: unitAtk, rankPower: rankPower
   };

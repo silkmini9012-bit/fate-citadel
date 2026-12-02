@@ -68,7 +68,8 @@ img{display:block}
 
 #combo{position:absolute;right:10px;bottom:6px;top:auto;z-index:4;text-align:right;pointer-events:none;opacity:0;transition:opacity .2s}
 #combo.show{opacity:1}
-#combo .n{font-size:28px;line-height:1;color:#ffd479;text-shadow:0 0 10px rgba(255,180,60,.9),0 2px 0 #4a2a00}
+#combo .n{font-size:28px;line-height:1;color:#ffd479;text-shadow:0 0 10px rgba(255,180,60,.9),0 2px 0 #4a2a00;transition:font-size .2s}
+#combo.big .n{font-size:38px;color:#fff3d6;text-shadow:0 0 20px rgba(255,190,60,1),0 3px 0 #4a2a00}
 #combo .l{font-size:9px;letter-spacing:2px;color:#ffb066}
 
 #waveBanner{position:absolute;left:0;right:0;top:36%;z-index:5;text-align:center;pointer-events:none;opacity:0}
@@ -322,6 +323,115 @@ img{display:block}
   font-size:11px;color:#efe6ff;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* ================= v1.5 ================= */
+/* BOSS WARNING */
+#bossWarn{position:absolute;left:0;right:0;top:0;z-index:6;display:none;pointer-events:none;text-align:center;padding:7px 10px 8px;
+  background:linear-gradient(180deg,rgba(52,2,10,.97),rgba(96,6,22,.92) 55%,rgba(26,0,5,.82));
+  border-bottom:2px solid #ff3355;box-shadow:0 0 32px rgba(255,30,60,.65),0 2px 0 #000 inset;overflow:hidden}
+#bossWarn.show{display:block;animation:bossWarnIn 2.6s ease-out forwards}
+#bossWarn .hazard{position:absolute;inset:0;opacity:.15;background-size:52px 100%;
+  background-image:repeating-linear-gradient(115deg,#ff2d4a 0 11px,transparent 11px 26px);animation:hazardMove .7s linear infinite}
+#bossWarn .bwTag{position:relative;font-size:9px;letter-spacing:5px;color:#ffb3c0}
+#bossWarn .bwBig{position:relative;font-size:22px;letter-spacing:5px;color:#fff0f3;margin-top:1px;
+  text-shadow:0 0 16px rgba(255,40,70,.95),0 2px 0 #380008;animation:bwPulse .9s infinite}
+#bossWarn .bwSub{position:relative;font-size:9px;letter-spacing:2px;color:#ff9aa8;margin-top:2px}
+@keyframes bossWarnIn{0%{opacity:0;transform:translateY(-16px)}8%{opacity:1;transform:translateY(0)}
+  12%{transform:translateX(-3px)}16%{transform:translateX(3px)}20%{transform:none}84%{opacity:1}100%{opacity:0}}
+@keyframes hazardMove{to{background-position:52px 0}}
+@keyframes bwPulse{0%,100%{opacity:.86}50%{opacity:1}}
+
+/* 시너지 뱃지 */
+#synRow{position:absolute;left:6px;bottom:5px;z-index:4;display:flex;gap:3px;flex-wrap:wrap;max-width:236px;pointer-events:none}
+.synChip{display:flex;align-items:center;gap:3px;font-size:8.5px;letter-spacing:.1px;color:#efe6ff;line-height:1.1;
+  background:rgba(10,7,18,.84);border:1px solid var(--sc,#6a4fa0);border-radius:8px;padding:2px 5px;
+  box-shadow:0 0 9px -3px var(--sc,#6a4fa0)}
+.synChip b{color:var(--sc,#ffd479);font-weight:400;font-size:9px}
+.synChip.pop{animation:synPop .55s ease-out}
+@keyframes synPop{0%{transform:scale(.5);filter:brightness(2.4)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* 콤보 텐션 */
+#tension{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(ellipse at 50% 50%,transparent 50%,rgba(255,150,50,.10) 78%,rgba(255,60,40,.32) 100%)}
+#tension.t1{opacity:.55}
+#tension.t2{opacity:.8}
+#tension.t3{opacity:1;animation:tensionPulse 1.2s infinite}
+@keyframes tensionPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.5)}}
+
+/* 심연의 거래 */
+#dealCard{position:absolute;right:7px;top:40px;z-index:5;width:138px;display:none;padding:8px 8px 7px;
+  background:linear-gradient(165deg,rgba(36,8,32,.97),rgba(11,3,15,.97));border:1px solid #a02a6a;border-radius:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.72),0 0 24px rgba(200,40,120,.45);text-align:center;animation:dealIn .35s ease-out}
+#dealCard.show{display:block}
+#dealCard .dcTop{font-size:9px;letter-spacing:3px;color:#ff9ad4}
+#dealCard .dcBody{font-size:10.5px;line-height:1.35;color:#e9d8f5;margin:4px 0 6px}
+#dealCard .dcBody b{color:#8dffb0;font-weight:400;font-size:12px}
+#dealBtn{width:100%;padding:7px;border-radius:7px;font-size:11.5px;letter-spacing:1px;color:#fff;
+  background:linear-gradient(160deg,#8a1e5a,#3a0a26);border:1px solid #e055a0;box-shadow:0 0 14px rgba(255,60,150,.4)}
+#dealBtn:active{transform:scale(.97)}
+#dealCard .dcTimer{height:3px;background:#2a0a1e;border-radius:2px;margin-top:6px;overflow:hidden}
+#dealCard .dcTimer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff4d9a,#ffd479);transform-origin:left}
+@keyframes dealIn{from{opacity:0;transform:translateX(12px) scale(.92)}to{opacity:1;transform:none}}
+
+/* 운명의 룰렛 */
+#roulette{z-index:74;background:radial-gradient(circle at 50% 45%,rgba(60,10,86,.74),rgba(3,2,7,.96) 70%)}
+#roulette .spinWrap{position:relative;width:min(88vw,330px);text-align:center}
+.spinTop{font-size:10px;letter-spacing:6px;color:#c9a8ff;margin-bottom:9px;text-shadow:0 0 10px rgba(160,90,255,.8)}
+.wheel{position:relative;height:160px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.wheelGlow{position:absolute;left:50%;top:50%;width:230px;height:190px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(170,90,255,.34),transparent 68%);opacity:.85;animation:wheelGlow 1.0s infinite}
+@keyframes wheelGlow{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.97)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+.stripClip{position:relative;width:200px;height:138px;overflow:hidden;border-radius:10px;
+  background:linear-gradient(180deg,#0a0612,#180d2a 50%,#0a0612);border:1px solid #6a4fa0;
+  box-shadow:0 0 26px rgba(140,80,255,.42) inset,0 0 20px rgba(0,0,0,.85)}
+.strip{position:absolute;left:0;right:0;top:0;will-change:transform}
+.rcell{height:46px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:16px;letter-spacing:2px;
+  color:var(--c,#fff);border-bottom:1px solid rgba(255,255,255,.05);text-shadow:0 0 12px var(--c,#fff)}
+.rcell small{font-size:9px;letter-spacing:1px;opacity:.72}
+.needleL,.needleR{position:absolute;top:50%;margin-top:-7px;width:0;height:0;z-index:3;
+  border-top:7px solid transparent;border-bottom:7px solid transparent}
+.needleL{left:calc(50% - 112px);border-left:10px solid #ffd479;filter:drop-shadow(0 0 5px rgba(255,200,80,.9))}
+.needleR{right:calc(50% - 112px);border-right:10px solid #ffd479;filter:drop-shadow(0 0 5px rgba(255,200,80,.9))}
+.wheelCore{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:9px;color:#ffd479;opacity:0;z-index:2}
+.spinLabel{margin-top:10px;font-size:12px;letter-spacing:2px;color:#e6d8ff;min-height:18px}
+.spinHint{margin-top:6px;font-size:9px;letter-spacing:2px;color:#9a8fbb;animation:blink 1.2s infinite}
+#roulette.reveal .stripClip{animation:wheelReveal .45s ease-out}
+#roulette.reveal .stripClip{border-color:#ffd479;box-shadow:0 0 34px rgba(255,200,80,.55) inset,0 0 26px rgba(255,180,60,.6)}
+@keyframes wheelReveal{0%{transform:scale(1)}40%{transform:scale(1.09)}100%{transform:scale(1)}}
+
+/* 화면 전체 플래시 */
+#flashFx{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+  z-index:77;pointer-events:none;opacity:0;background:#fff}
+#flashFx.go{animation:flashGo .52s ease-out}
+@keyframes flashGo{0%{opacity:.88}35%{opacity:.5}100%{opacity:0}}
+
+/* 신화 강림 2.6초 시퀀스 */
+#jackpot.awaken{background:radial-gradient(circle at 50% 45%,rgba(96,0,22,.72),rgba(2,1,4,.97) 62%)}
+#jackpot .pre{position:absolute;left:0;right:0;top:30%;z-index:3;font-size:15px;letter-spacing:7px;color:#ffd0da;opacity:0;
+  text-shadow:0 0 18px rgba(255,40,80,.9)}
+#jackpot .crack{position:absolute;inset:0;z-index:1;opacity:0;background:repeating-conic-gradient(from 0deg at 50% 45%,rgba(255,90,120,.55) 0 1deg,transparent 1deg 10deg);
+  -webkit-mask-image:radial-gradient(circle at 50% 45%,transparent 38%,#000 41%,transparent 76%);
+  mask-image:radial-gradient(circle at 50% 45%,transparent 38%,#000 41%,transparent 76%)}
+#jackpot .shock{position:absolute;left:50%;top:45%;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;z-index:1;opacity:0;
+  border:3px solid rgba(255,80,110,.9);box-shadow:0 0 40px rgba(255,50,90,.8) inset,0 0 30px rgba(255,50,90,.7)}
+#jackpot.awaken .pre{animation:jpPre 2.6s ease-out forwards}
+#jackpot.awaken .crack{animation:jpCrack 2.6s ease-out forwards}
+#jackpot.awaken .shock{animation:jpShock 2.6s ease-out forwards}
+#jackpot.awaken img{animation:jpImg 2.6s ease-out forwards}
+#jackpot.awaken .nm{animation:jpName 2.6s ease-out forwards}
+#jackpot.awaken .tag{animation:jpTag 2.6s ease-out forwards}
+#jackpot.awaken .sub{animation:jpSub 2.6s ease-out forwards}
+#jackpot.awaken .rays{opacity:0;animation:jpRays 2.6s ease-out forwards}
+@keyframes jpPre{0%{opacity:0;letter-spacing:14px}5%{opacity:1;letter-spacing:7px}18%{opacity:1}30%{opacity:0}100%{opacity:0}}
+@keyframes jpCrack{0%,8%{opacity:0;transform:scale(.6)}14%{opacity:1;transform:scale(1)}32%{opacity:.85;transform:scale(1.05)}46%{opacity:0;transform:scale(1.12)}100%{opacity:0}}
+@keyframes jpShock{0%,72%{opacity:0;transform:scale(.3)}78%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.1)}}
+@keyframes jpImg{0%,24%{opacity:0;transform:scale(.55);filter:brightness(0) blur(3px)}
+  32%{opacity:.95;transform:scale(.9);filter:brightness(0) blur(0)}44%{opacity:1;transform:scale(1);filter:brightness(0)}
+  56%{opacity:1;filter:brightness(1.7)}70%,100%{opacity:1;filter:brightness(1)}}
+@keyframes jpName{0%,50%{opacity:0;transform:translateY(12px);letter-spacing:9px}62%{opacity:1;transform:none;letter-spacing:2px}100%{opacity:1}}
+@keyframes jpTag{0%,56%{opacity:0}66%,100%{opacity:1}}
+@keyframes jpSub{0%,62%{opacity:0}72%,100%{opacity:1}}
+@keyframes jpRays{0%,25%{opacity:0}40%,85%{opacity:.85}100%{opacity:.6}}
+
 /* wide screens */
 @media (min-aspect-ratio: 3/4){
   #app{box-shadow:0 0 80px rgba(80,40,160,.18);border-left:1px solid #1a1428;border-right:1px solid #1a1428}
@@ -345,8 +455,22 @@ img{display:block}
 
   <section id="stage">
     <canvas id="cv"></canvas>
+    <div id="tension"></div>
     <div id="bossBar"><div class="nm"><b id="bossName">심연의 마왕</b><span id="bossHp">100%</span></div><div class="tr"><i id="bossFill"></i></div></div>
     <div id="combo"><div class="n">0</div><div class="l">COMBO</div></div>
+    <div id="synRow"></div>
+    <div id="bossWarn">
+      <div class="hazard"></div>
+      <div class="bwTag">⚠ BOSS WARNING</div>
+      <div class="bwBig">심연이 깨어난다</div>
+      <div class="bwSub">성문을 부수는 자 · 심연의 마왕</div>
+    </div>
+    <div id="dealCard">
+      <div class="dcTop">심연의 거래</div>
+      <div class="dcBody">마석 3을 바치면<br><b>성문 +25</b></div>
+      <button id="dealBtn">거래한다</button>
+      <div class="dcTimer"><i id="dealTimerFill"></i></div>
+    </div>
     <div id="waveBanner"><div class="big">웨이브 1</div><div class="small">잿빛 성채</div></div>
   </section>
 
@@ -378,7 +502,7 @@ img{display:block}
 <div id="title">
   <img id="titleArt" alt="">
   <div class="veil"></div>
-  <div class="top"><span>DARK FANTASY · LUCK DEFENSE</span><span id="tver">v1.0</span></div>
+  <div class="top"><span>DARK FANTASY · LUCK DEFENSE</span><span id="tver">v1.5</span></div>
   <div class="logoWrap">
     <div class="kicker">마지막 성문이 무너지기 전에</div>
     <h1>운명의<br><em>성채</em></h1>
@@ -390,7 +514,7 @@ img{display:block}
       <button id="soundBtn" class="mini">소리 켜짐</button>
     </div>
     <div class="rec">최고 기록 <b id="bestRec">1-1</b> · 누적 소환 <b id="sumRec">0</b>회</div>
-    <div class="ver">SINGLE FILE · NO ASSET LOAD · v1.0.0</div>
+    <div class="ver">SINGLE FILE · NO ASSET LOAD · v1.5.0</div>
   </div>
 </div>
 
@@ -411,10 +535,13 @@ img{display:block}
   </div>
 </div>
 
-<!-- jackpot -->
+<!-- jackpot / awaken cut-in -->
 <div id="jackpot" class="ov">
   <div class="rays"></div>
+  <div class="crack"></div>
+  <div class="shock"></div>
   <div class="inner">
+    <div class="pre" id="jpPre">운명이 멈췄다</div>
     <div class="tag" id="jpTag">LEGENDARY</div>
     <div class="nm" id="jpName">천상 대천사</div>
     <div class="sub" id="jpSub">전설의 계약 성공</div>
@@ -422,6 +549,23 @@ img{display:block}
     <div class="tap">탭하여 계속</div>
   </div>
 </div>
+
+<!-- 운명의 룰렛 -->
+<div id="roulette" class="ov">
+  <div class="spinWrap">
+    <div class="spinTop">운명의 룰렛</div>
+    <div class="wheel">
+      <div class="wheelGlow"></div>
+      <div class="stripClip"><div class="strip" id="rouletteStrip"></div></div>
+      <div class="needleL"></div><div class="needleR"></div>
+      <div class="wheelCore" id="rouletteCore">◈</div>
+    </div>
+    <div class="spinLabel" id="rouletteLabel">운명을 가른다…</div>
+    <div class="spinHint" id="rouletteHint">탭하면 결과가 열린다</div>
+  </div>
+</div>
+
+<div id="flashFx"></div>
 
 <!-- gameover -->
 <div id="gameover" class="ov">

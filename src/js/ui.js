@@ -25,6 +25,10 @@
   var lastGate = -1, lastSouls = -1, lastRunes = -1, lastTag = '';
   var jackpotTimer = null, toastTimer = null, bannerTimer = null, hitstop = 0;
   var selectedSlot = -1;
+  var cutInAt = 0, cutInMode = 'legend';
+  var gambling = false;
+  var sp = { on: false, t: 0, dur: 0.8, from: 0, to: 0, result: 0, hero: '', tickAcc: 0 };
+  var lastSynSig = '', lastComboMark = 0, gateWarnT = 0;
 
   /* ---------------- asset loading ---------------- */
   function loadAssets(cb) {
@@ -80,6 +84,16 @@
     try { if (navigator.vibrate && save.sound) navigator.vibrate(ms); } catch (e) { /* ignore */ }
   }
   function setText(el, v) { if (el && el.textContent !== String(v)) el.textContent = v; }
+  function rqName(r) { return (F.RARITY[r] || F.RARITY[0]).name; }
+
+  function flashScreen(color) {
+    if (!color) return;
+    var f = $('flashFx');
+    f.style.background = color;
+    f.classList.remove('go');
+    void f.offsetWidth;
+    f.classList.add('go');
+  }
 
   /* ---------------- board ---------------- */
   function ensureBoardDom() {
@@ -175,12 +189,34 @@
       setText($('bossHp'), Math.ceil(pct * 100) + '%');
     } else bb.classList.remove('show');
 
-    // combo
+    // combo + tension
     var cb = $('combo');
     if (G.combo >= 3 && G.phase === 'play') {
       cb.classList.add('show');
       setText(cb.querySelector('.n'), G.combo);
-    } else cb.classList.remove('show');
+      cb.classList.toggle('big', G.combo >= 50);
+    } else { cb.classList.remove('show'); cb.classList.remove('big'); }
+    var tn = $('tension');
+    tn.className = '';
+    if (G.phase === 'play') {
+      if (G.combo >= 30) tn.classList.add('t3');
+      else if (G.combo >= 15) tn.classList.add('t2');
+      else if (G.combo >= 8) tn.classList.add('t1');
+    }
+    if (G.combo >= 50 && lastComboMark < 50) { lastComboMark = 50; banner('COMBO 50', '전장이 뜨겁다'); flashScreen('#ffb347'); }
+    else if (G.combo >= 75 && lastComboMark < 75) { lastComboMark = 75; banner('COMBO 75', '심연이 움츠러든다'); flashScreen('#ffcf5c'); }
+    else if (G.combo < 10) lastComboMark = 0;
+
+    // synergy badges
+    updateSynRow(false);
+
+    // abyss deal card
+    var dc = $('dealCard');
+    if (G.deal && G.phase === 'play') {
+      dc.classList.add('show');
+      var dk = Math.max(0, Math.min(1, G.deal.life / Math.max(0.01, G.deal.maxLife)));
+      $('dealTimerFill').style.transform = 'scaleX(' + dk.toFixed(3) + ')';
+    } else dc.classList.remove('show');
 
     // recipe
     updateRecipe();
@@ -221,6 +257,24 @@
   }
 
   /* ---------------- banners & overlays ---------------- */
+  function updateSynRow(force) {
+    var list = G.synergyList();
+    var sig = '';
+    for (var i = 0; i < list.length; i++) sig += list[i].def.id + list[i].n + ',';
+    if (!force && sig === lastSynSig) return;
+    lastSynSig = sig;
+    var row = $('synRow');
+    if (!row) return;
+    row.innerHTML = '';
+    for (var j = 0; j < list.length && j < 4; j++) {
+      var d = document.createElement('div');
+      d.className = 'synChip';
+      d.style.setProperty('--sc', list[j].def.color);
+      d.innerHTML = '<b>' + list[j].def.icon + '</b>' + list[j].def.name + ' <span style="opacity:.55">' + list[j].n + '</span>';
+      row.appendChild(d);
+    }
+  }
+
   function banner(big, small, boss) {
     var el = $('waveBanner');
     el.querySelector('.big').textContent = big;
@@ -233,18 +287,107 @@
 
   function showCutIn(opt) {
     var jp = $('jackpot');
-    jp.classList.toggle('myth', !!opt.myth);
-    setText($('jpTag'), opt.tag || 'LEGENDARY');
+    var mode = opt.mode || (opt.myth ? 'myth' : 'legend');
+    setText($('jpTag'), opt.tag || (mode === 'awaken' ? 'MYTHIC AWAKEN' : mode === 'myth' ? 'MYTHIC' : 'LEGENDARY'));
     setText($('jpName'), opt.name || '');
     setText($('jpSub'), opt.sub || '');
+    setText($('jpPre'), opt.pre || '운명이 멈췄다');
     var src = opt.hero ? heroImgSrc(opt.hero) : '';
     var img = $('jpImg');
     if (src) { img.src = src; img.style.display = ''; } else { img.style.display = 'none'; }
-    jp.classList.add('show');
-    sfx(opt.myth ? 'myth' : 'jackpot');
-    vibrate(opt.myth ? [30, 40, 60] : 30);
+    // restart the CSS sequence from the first frame
+    jp.className = 'ov';
+    void jp.offsetWidth;
+    jp.className = 'ov show ' + mode;
+    cutInAt = (global.performance && performance.now) ? performance.now() : Date.now();
+    cutInMode = mode;
+    sfx(mode === 'awaken' ? 'myth' : 'jackpot');
+    vibrate(mode === 'awaken' ? [30, 40, 60] : 30);
     clearTimeout(jackpotTimer);
-    jackpotTimer = setTimeout(function () { jp.classList.remove('show'); }, opt.myth ? 2100 : 1500);
+    var dur = mode === 'awaken' ? 2600 : (mode === 'myth' ? 1900 : 1500);
+    jackpotTimer = setTimeout(function () { jp.classList.remove('show'); }, dur);
+  }
+
+  /* ---------------- 운명의 룰렛 ---------------- */
+  var GLYPH = ['◆', '◇', '◈', '✧', '✦'];
+
+  function buildRouletteStrip(result) {
+    var strip = $('rouletteStrip');
+    var total = 20, land = 15;
+    var html = '';
+    for (var i = 0; i < total; i++) {
+      var r;
+      if (i === land) r = result;
+      else {
+        var x = Math.random();
+        r = x < 0.5 ? 0 : x < 0.78 ? 1 : x < 0.93 ? 2 : x < 0.985 ? 3 : 4;
+      }
+      var rq = F.RARITY[r];
+      html += '<div class="rcell" style="--c:' + rq.color + '">' + GLYPH[r] + '<small>' + rq.name + '</small></div>';
+    }
+    strip.innerHTML = html;
+    strip.style.transform = 'translateY(0px)';
+    return land;
+  }
+
+  function openRoulette(res) {
+    var land = buildRouletteStrip(res.rarity);
+    var to = land * 46 - 46;
+    sp.on = true; sp.t = 0; sp.dur = (global.SPIN_DUR || 0.8); sp.to = to; sp.from = to - 46 * 15;
+    sp.result = res.rarity; sp.hero = res.hero; sp.tickAcc = 0;
+    gambling = true;
+    $('roulette').classList.remove('reveal', 'show');
+    $('rouletteLabel').textContent = '운명을 가른다…';
+    $('rouletteHint').textContent = '탭하면 결과가 열린다';
+    void $('roulette').offsetWidth;
+    $('roulette').classList.add('show');
+    paused = true;
+    sfx('roulette');
+  }
+
+  function finishSpin() {
+    if (!sp.on) return;
+    sp.on = false;
+    gambling = false;
+    var r = sp.result, hero = sp.hero;
+    var rq = F.RARITY[r] || F.RARITY[0];
+    $('roulette').classList.add('reveal');
+    $('rouletteLabel').innerHTML = '<b style="color:' + rq.color + ';text-shadow:0 0 14px ' + rq.color + '">' + rq.name + ' · ' + (F.HEROES[hero] ? F.HEROES[hero].name : '') + '</b>';
+    $('rouletteHint').textContent = '';
+    flashScreen(r >= 4 ? '#ff4060' : r >= 3 ? '#ffcf5c' : r >= 2 ? '#c07bff' : null);
+    sfx(r >= 4 ? 'myth' : r >= 3 ? 'jackpot' : r >= 2 ? 'rank' : 'click');
+    vibrate(r >= 3 ? [20, 30, 40] : 12);
+    var hold = r >= 3 ? 240 : (r >= 2 ? 900 : 640);
+    setTimeout(function () {
+      $('roulette').classList.remove('show', 'reveal');
+      paused = $('pause').classList.contains('show');
+      if (r >= 3) {
+        showCutIn({
+          mode: r >= 4 ? 'myth' : 'legend',
+          tag: r >= 4 ? 'MYTHIC' : 'LEGENDARY',
+          name: F.HEROES[hero] ? F.HEROES[hero].name : '',
+          sub: r >= 4 ? '운명이 뒤집혔다!' : '전설의 계약 성공',
+          hero: hero, myth: r >= 4
+        });
+      } else {
+        toast(rqName(r) + ' · ' + (F.HEROES[hero] ? F.HEROES[hero].name : ''));
+      }
+      if (tut.active && tut.step === 3) setTimeout(function () { endTutorial(); }, 420);
+    }, hold);
+  }
+
+  function tickRoulette(dt) {
+    if (!sp.on) return;
+    sp.t += dt;
+    var k = Math.min(1, sp.t / sp.dur);
+    var e = 1 - Math.pow(1 - k, 3.2);
+    var off = sp.from + (sp.to - sp.from) * e;
+    var strip = $('rouletteStrip');
+    if (strip) strip.style.transform = 'translateY(' + (-off).toFixed(1) + 'px)';
+    sp.tickAcc += dt;
+    var gap = 0.035 + 0.11 * k * k;
+    if (sp.tickAcc >= gap) { sp.tickAcc = 0; sfx('tick'); }
+    if (k >= 1) finishSpin();
   }
 
   function showBlessing() {
@@ -283,6 +426,10 @@
     $('jackpot').classList.remove('show');
     $('gambleSheet').classList.remove('show');
     $('cardSheet').classList.remove('show');
+    $('roulette').classList.remove('show', 'reveal');
+    $('dealCard').classList.remove('show');
+    sp.on = false;
+    gambling = false;
     paused = false;
   }
 
@@ -322,10 +469,15 @@
           banner('웨이브 ' + waveLabel(e.w), chapterName(e.w), false);
           sfx('click');
           break;
-        case 'bossWarn':
-          banner('심연이 깨어났다', '성문을 부수는 자', true);
+        case 'bossWarn': {
+          var bw = $('bossWarn');
+          bw.classList.remove('show');
+          void bw.offsetWidth;
+          bw.classList.add('show');
           sfx('boss');
+          vibrate([20, 30, 40]);
           break;
+        }
         case 'clear':
           banner('웨이브 클리어', '+' + e.reward + ' 소울' + (e.runes ? ' · 마석 +' + e.runes : ''));
           sfx('clear');
@@ -360,8 +512,46 @@
           if (G.stats.merges === 1) toast('합성 성공! 마석 +1 · 도박으로 더 높은 등급에 도전');
           break;
         case 'awaken':
-          showCutIn({ tag: 'MYTHIC AWAKEN', name: e.name, sub: '세 영혼이 하나로 공명했다', hero: e.hero, myth: true });
+          showCutIn({ mode: 'awaken', tag: 'MYTHIC AWAKEN', name: e.name, sub: '세 영혼이 하나로 공명했다', hero: e.hero, myth: true, pre: '운명이 멈췄다' });
           updateBoard();
+          break;
+        case 'synergy':
+          toast('시너지 발동 · ' + e.name);
+          sfx('unlock');
+          updateSynRow(true);
+          (function () {
+            var chips = $('synRow').children;
+            if (chips.length) chips[chips.length - 1].classList.add('pop');
+          })();
+          break;
+        case 'chestSpawn':
+          toast('저주받은 보물상자 · 탭하여 열어라 (50% 저주)');
+          sfx('unlock');
+          break;
+        case 'chestGone':
+          break;
+        case 'chestResult':
+          if (e.boon) {
+            flashScreen('#ffcf5c');
+            toast('상자의 축복! 마석 +3 · 소울 +30');
+            sfx('jackpot');
+            vibrate([15, 25, 15]);
+          } else {
+            flashScreen('#ff2d4a');
+            toast('저주의 상자! 성문 -' + e.amount);
+            sfx('gate');
+            vibrate(40);
+          }
+          break;
+        case 'dealShow':
+          sfx('deal');
+          break;
+        case 'dealGone':
+          break;
+        case 'dealAccept':
+          toast('심연의 거래 · 성문 +25');
+          flashScreen('#5cff9a');
+          sfx('unlock');
           break;
         case 'leak':
           sfx('gate');
@@ -390,7 +580,6 @@
           break;
         case 'boss':
           sfx('boss');
-          vibrate([20, 30, 40]);
           break;
         case 'siegeHit':
           sfx('gate');
@@ -562,30 +751,19 @@
   }
 
   function doGamble(key) {
-    var r = G.gamble(key);
+    if (gambling || sp.on) return;          // 룰렛 중 중복 입력 무시
+    var r = G.gamble(key);                  // 결과는 먼저 확정된다 (연출은 그 결과만 보여준다)
     if (!r.ok) {
       toast(r.why === 'runes' ? '마석이 부족하다' : '지금은 걸 수 없다');
       sfx('click');
       return;
     }
-    sfx('gamble');
     $('gambleSheet').classList.remove('show');
     syncHud(true);
     updateBoard(true);
     if (!save.codex[r.hero]) { save.codex[r.hero] = 1; persist(); }
-    if (r.rarity >= 3) {
-      showCutIn({
-        tag: r.rarity >= 4 ? 'MYTHIC' : 'LEGENDARY',
-        name: F.HEROES[r.hero].name,
-        sub: r.rarity >= 4 ? '운명이 뒤집혔다!' : '전설의 계약 성공',
-        hero: r.hero, myth: r.rarity >= 4
-      });
-    } else {
-      toast((r.rarity === 2 ? '영웅' : '희귀') + ' · ' + F.HEROES[r.hero].name + (r.placed ? '' : ' · 소울 +26'));
-    }
-    if (tut.active && tut.step === 3) {
-      setTimeout(function () { endTutorial(); }, 420);
-    }
+    if (!r.placed) toast('소환진이 가득 차 소울 +26으로 대체됐다');
+    openRoulette(r);
   }
 
   function openCard(slot) {
@@ -637,6 +815,13 @@
     G.mercy = !(save.best > 0);
     G.phase = 'play';
     lastBoardSig = '';
+    lastSynSig = '';
+    lastComboMark = 0;
+    sp.on = false;
+    gambling = false;
+    $('roulette').classList.remove('show', 'reveal');
+    $('dealCard').classList.remove('show');
+    $('bossWarn').classList.remove('show');
     selectedSlot = -1;
     updateBoard(true);
     syncHud(true);
@@ -691,10 +876,13 @@
       G.advance(dt);
       var evs = G.drain();
       if (evs.length) { onGameEvents(evs); R.onEvents(evs); }
+      gateWarnT -= dt;
+      if (G.gate <= 10 && G.gate > 0 && gateWarnT <= 0) { gateWarnT = 4.5; sfx('gate'); }
     } else {
       var ev2 = G.drain();
-      if (ev2.length) R.onEvents(ev2);
+      if (ev2.length) { onGameEvents(ev2); R.onEvents(ev2); }
     }
+    tickRoulette(dt);
     R.render(dt, now / 1000);
     syncHud(false);
     updateBoard(false);
@@ -751,7 +939,36 @@
     $('vicRestart').onclick = function () { $('victory').classList.remove('show'); restart(); };
     $('goTitle').onclick = function () { $('gameover').classList.remove('show'); showTitle(); };
     $('pauseTitle').onclick = function () { $('pause').classList.remove('show'); paused = false; showTitle(); };
-    $('jackpot').onclick = function () { this.classList.remove('show'); clearTimeout(jackpotTimer); };
+    $('jackpot').onclick = function () {
+      var el = ((global.performance && performance.now) ? performance.now() : Date.now()) - cutInAt;
+      var need = cutInMode === 'awaken' ? 1000 : 600;
+      if (el < need) return;
+      this.classList.remove('show');
+      clearTimeout(jackpotTimer);
+    };
+    $('roulette').onclick = function () {
+      if (!sp.on) return;
+      if (sp.t < 0.22) return;            // 시작 직후 오입력 방지
+      finishSpin();
+    };
+    $('dealBtn').onclick = function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      A.resume();
+      var r = G.acceptDeal();
+      if (!r.ok) toast('지금은 거래할 수 없다');
+      syncHud(true);
+    };
+    $('stage').addEventListener('click', function (ev) {
+      if (!G.chest) return;
+      try {
+        var rect = $('cv').getBoundingClientRect();
+        var lx = (ev.clientX - rect.left - R.offX) / R.scale;
+        var ly = (ev.clientY - rect.top - R.offY) / R.scale;
+        var c = G.chest;
+        var dx = lx - c.x, dy = ly - (c.y - 12);
+        if (dx * dx + dy * dy <= 52 * 52) G.openChest();
+      } catch (err) { /* ignore */ }
+    });
     $('codexBtn').onclick = openCodex;
     $('codexClose').onclick = function () { $('codex').classList.remove('show'); };
     $('codex').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
@@ -781,6 +998,22 @@
       G.autoSummon = true; G.autoMerge = true;
       G.startWave(w);
       G.phase = 'play';
+      if (q.indexOf('syn=1') >= 0) {
+        G.board = new Array(12).fill(null);
+        var synPool = ['flame', 'flame', 'frost', 'frost', 'angel', 'angel', 'shadow', 'shadow', 'storm', 'storm', 'apprentice', 'dragon'];
+        for (var sj = 0; sj < 12; sj++) G.addUnit(synPool[sj], 2);
+      }
+      if (q.indexOf('deal=1') >= 0) { G.gate = 30; G.runes = Math.max(G.runes, 12); }
+      if (q.indexOf('chest=1') >= 0) {
+        setTimeout(function () {
+          if (!G.chest) { G.chest = { x: 300, y: 190, life: 30, maxLife: 30, wob: 0 }; G.chestCount = 1; }
+        }, 900);
+      }
+      var ms = /[?&]spin=(\d+(?:\.\d+)?)/.exec(q);
+      if (ms) global.SPIN_DUR = Math.max(0.3, Math.min(9, parseFloat(ms[1])));
+      if (q.indexOf('cutin=myth') >= 0) {
+        setTimeout(function () { showCutIn({ mode: 'awaken', tag: 'MYTHIC AWAKEN', name: '심연의 파멸자', sub: '세 영혼이 하나로 공명했다', hero: 'abyss', myth: true }); }, 1400);
+      }
       if (q.indexOf('boost=') >= 0) {
         var pool = ['apprentice', 'shield', 'flame', 'frost', 'storm', 'shadow', 'angel', 'dragon'];
         G.board = new Array(12).fill(null);

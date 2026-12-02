@@ -456,7 +456,10 @@
     var depth = row === 0 ? 0.82 : (row === 1 ? 0.91 : 1.0);
     var baseH = (myth ? 82 : (u.rank >= 3 ? 68 : 60)) * depth;
     var bob = Math.sin(t * 2.2 + u.slot * 1.3) * 1.3;
-    var lunge = u.atkAnim > 0 ? Math.sin((1 - u.atkAnim / 0.24) * Math.PI) * 7 : 0;
+    var ad = u.atkDur || 0.24;
+    var ak = u.atkAnim > 0 ? 1 - u.atkAnim / ad : 0;
+    // v1.5 반동: 앞으로 3~9px 찌르고 곧바로 복귀 (90~160ms)
+    var lunge = u.atkAnim > 0 ? Math.sin(clamp(ak, 0, 1) * Math.PI) * (u.atkAmt || 3) : 0;
     var x = p.x + lunge, y = p.y + bob;
     var imgName = h.art;
     if (h.tint === 'cyan') imgName = 'hero_abyss_cyan';
@@ -491,8 +494,16 @@
       ctx.save();
       ctx.translate(x, y);
       if (h.flip) ctx.scale(-1, 1);
-      var sc = 1 + (u.atkAnim > 0 ? 0.13 : 0);
-      ctx.drawImage(im, -ww / 2, -hh, ww, hh * sc);
+      var punch = 1 + (u.atkAnim > 0 ? 0.10 * (1 - ak) : 0);
+      ctx.drawImage(im, -ww / 2, -hh, ww, hh * punch);
+      // 타격 순간의 백색 실루엣 플래시
+      if (u.atkAnim > 0 && ak < 0.5 && this.sil[imgName]) {
+        ctx.globalAlpha = 0.55 * (1 - ak * 2);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(this.sil[imgName], -ww / 2, -hh, ww, hh);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+      }
       ctx.restore();
     }
 
@@ -734,6 +745,56 @@
     }
   };
 
+  /* ---------- v1.5 저주받은 보물상자 ---------- */
+  Renderer.prototype.drawChest = function (ctx, t) {
+    var c = this.game.chest;
+    if (!c) return;
+    var x = num(c.x, 300), y = num(c.y, 190) + Math.sin(t * 3 + num(c.wob, 0)) * 2;
+    var k = clamp(num(c.life, 4) / Math.max(0.01, num(c.maxLife, 4)), 0, 1);
+    var g = ctx.createRadialGradient(x, y + 4, 2, x, y + 4, 44);
+    g.addColorStop(0, 'rgba(190,90,255,.45)');
+    g.addColorStop(0.6, 'rgba(150,50,220,.16)');
+    g.addColorStop(1, 'rgba(120,40,200,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(x, y + 6, 44, 17, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = 'rgba(190,120,255,' + (0.55 + 0.35 * Math.sin(t * 8)).toFixed(3) + ')';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(0, 6, 26 + Math.sin(t * 5) * 2, 9, 0, 0, Math.PI * 2); ctx.stroke();
+    // crate body
+    ctx.fillStyle = '#2a1533';
+    ctx.strokeStyle = '#b06cff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-16, -2); ctx.lineTo(-11, -17); ctx.lineTo(11, -17); ctx.lineTo(16, -2);
+    ctx.lineTo(11, 12); ctx.lineTo(-11, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // gold bands
+    ctx.strokeStyle = 'rgba(255,200,90,.9)';
+    ctx.beginPath(); ctx.moveTo(-13, -9); ctx.lineTo(13, -9); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-9, -17); ctx.lineTo(-6, 12); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(9, -17); ctx.lineTo(6, 12); ctx.stroke();
+    // skull mark
+    ctx.fillStyle = '#ffd0f0';
+    ctx.beginPath(); ctx.arc(0, -4, 4.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2a1533';
+    ctx.fillRect(-2.6, -5.6, 1.6, 2.2); ctx.fillRect(1, -5.6, 1.6, 2.2);
+    ctx.restore();
+
+    // 남은 시간 게이지
+    var bw = 40;
+    ctx.fillStyle = 'rgba(0,0,0,.7)';
+    ctx.fillRect(x - bw / 2 - 1, y - 34, bw + 2, 5);
+    ctx.fillStyle = k > 0.4 ? '#ffd479' : '#ff4d6d';
+    ctx.fillRect(x - bw / 2, y - 33, bw * k, 3);
+    ctx.font = '700 10px "Galmuri11",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(255,224,168,' + (0.6 + 0.4 * Math.sin(t * 8)).toFixed(3) + ')';
+    ctx.fillText('탭!', x, y - 38);
+    ctx.textAlign = 'left';
+  };
+
   Renderer.prototype.render = function (dt, t) {
     var ctx = this.ctx;
     var sc = this.scale * this.dpr;
@@ -763,14 +824,6 @@
       }
     }
 
-    // gate warning glow
-    if (this.game.gate <= 30) {
-      var pulse = 0.5 + 0.5 * Math.sin(t * 6);
-      ctx.strokeStyle = 'rgba(255,40,70,' + (0.12 + pulse * 0.2) + ')';
-      ctx.lineWidth = 10;
-      ctx.strokeRect(5, 5, W - 10, H - 10);
-    }
-
     // enemies sorted by y
     var list = this.game.enemies.slice().sort(function (a, b) { return a.y - b.y; });
     for (var e = 0; e < list.length; e++) this.drawEnemy(ctx, list[e], t);
@@ -798,6 +851,8 @@
       ctx.restore();
     }
 
+    this.drawChest(ctx, t);
+
     // heroes back-to-front
     var order = [];
     for (var bi = 0; bi < 12; bi++) if (this.game.board[bi]) order.push(this.game.board[bi]);
@@ -820,6 +875,20 @@
     ctx.translate(Math.sin(t * 0.3) * 12, 0);
     ctx.fillRect(-20, 148, W + 40, 64);
     ctx.restore();
+
+    // v1.5 성문 위험 비네트 (HP 50 이하부터 단계별로 붉어진다)
+    var gv = this.game.gate;
+    var ga = gv <= 5 ? 0.30 : gv <= 15 ? 0.22 : gv <= 30 ? 0.15 : gv <= 50 ? 0.07 : 0;
+    if (ga > 0) {
+      if (gv <= 30) ga += Math.sin(t * 7) * 0.035;
+      ga = Math.max(0, Math.min(0.42, ga));
+      var vg2 = ctx.createRadialGradient(W / 2, H * 0.48, 58, W / 2, H * 0.48, 300);
+      vg2.addColorStop(0, 'rgba(190,10,40,0)');
+      vg2.addColorStop(0.6, 'rgba(190,10,40,' + (ga * 0.34).toFixed(3) + ')');
+      vg2.addColorStop(1, 'rgba(205,6,35,' + ga.toFixed(3) + ')');
+      ctx.fillStyle = vg2;
+      ctx.fillRect(0, 0, W, H);
+    }
 
     // flash
     if (this.flash > 0.01) {

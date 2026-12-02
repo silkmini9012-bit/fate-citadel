@@ -122,6 +122,18 @@
         this.noise(0.35, 0.1, 1400, 'bandpass');
         this.tone(180, 0.3, 'square', 0.06, 640);
         break;
+      case 'roulette':
+        this.noise(0.5, 0.09, 900, 'bandpass');
+        this.tone(120, 0.55, 'sawtooth', 0.07, 480);
+        this.tone(300, 0.2, 'triangle', 0.05, 900, 0.2);
+        break;
+      case 'tick':
+        this.tone(1180, 0.03, 'square', 0.045);
+        break;
+      case 'deal':
+        this.tone(70, 0.7, 'sawtooth', 0.16, 120);
+        this.tone(520, 0.3, 'triangle', 0.06, 700, 0.15);
+        break;
       case 'jackpot':
         this.tone(523, 0.12, 'square', 0.1, 523);
         this.tone(659, 0.12, 'square', 0.1, 659, 0.1);

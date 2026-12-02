@@ -60,7 +60,15 @@
     this.combo = 0;
     this.comboT = 0;
     this.rewarded = {};
-    this.stats = { summons: 0, merges: 0, mythics: 0, best: 0, dmg: 0, leaked: 0 };
+    // v1.5 돌발 이벤트 (원터치)
+    this.chest = null;      // { x, y, life, maxLife }
+    this.chestPlan = null;  // { t } 웨이브 중 등장 예약
+    this.chestCount = 0;    // 이번 판에서 등장한 상자 수 (최대 3)
+    this.deal = null;       // { life, maxLife }
+    this.dealCd = 0;
+    this.dealCount = 0;
+    this.synSig = '';
+    this.stats = { summons: 0, merges: 0, mythics: 0, best: 0, dmg: 0, leaked: 0, chests: 0, deals: 0 };
     this.tutorial = false;
     this.lastStand = false;
     this.mercy = false;
@@ -206,6 +214,37 @@
     return this.mergeGroups().length > 0;
   };
 
+  /* ---------- v1.5 시너지 ---------- */
+  Game.prototype.synergyList = function () {
+    var counts = {};
+    for (var i = 0; i < 12; i++) {
+      var u = this.board[i];
+      if (!u) continue;
+      var h = F.HEROES[u.hero];
+      if (h && h.syn) counts[h.syn] = (counts[h.syn] || 0) + 1;
+    }
+    var out = [];
+    for (var j = 0; j < F.SYNERGIES.length; j++) {
+      var s = F.SYNERGIES[j];
+      var n = counts[s.tag] || 0;
+      if (n >= s.need) out.push({ def: s, n: n });
+    }
+    return out;
+  };
+
+  Game.prototype.synergySig = function () {
+    var list = this.synergyList();
+    var s = '';
+    for (var i = 0; i < list.length; i++) s += list[i].def.id + ':' + list[i].n + ';';
+    return s;
+  };
+
+  Game.prototype.syn = function (kind) {
+    var list = this.synergyList(), v = 0;
+    for (var i = 0; i < list.length; i++) if (list[i].def.kind === kind) v += list[i].def.v;
+    return v;
+  };
+
   Game.prototype.mergeAll = function () {
     var groups = this.mergeGroups();
     if (!groups.length) return { ok: false, count: 0 };
@@ -325,6 +364,12 @@
     var info = F.waveInfo(w);
     this.wave = w;
     this.waveActive = true;
+    this.chest = null;
+    this.deal = null;
+    this.chestPlan = null;
+    if (this.chestCount < 3 && w >= 2 && this.rng() < (this.mercy ? 0.34 : 0.28)) {
+      this.chestPlan = { t: 3.5 + this.rng() * 6 };
+    }
     this.waveKills = 0;
     this.rewarded = {};
     this.spawnQueue = [];
@@ -413,14 +458,18 @@
     if (!h) return;
     var target = this.frontEnemies(1)[0];
     if (!target) return;
-    var base = F.unitAtk(u) * (1 + this.bless.atk);
+    var base = F.unitAtk(u) * (1 + this.bless.atk) * (1 + this.syn('atk'));
     var critC = 0.08 + (u.hero === 'shadow' ? 0.25 : 0) + this.bless.crit;
     var crit = this.rng() < critC;
-    var dmg = base * (crit ? 2 : 1);
+    var critMult = 2 + this.syn('critdmg');
+    var dmg = base * (crit ? critMult : 1);
     var p = F.slotPos(u.slot);
     var ex = target.x, ey = target.y - target.size * 0.55;
-    u.atkAnim = 0.24;
-    this.emit({ t: 'shot', style: h.fx, x: p.x, y: p.y - 24, tx: ex, ty: ey, crit: crit, hero: u.hero });
+    var heavy = (h.fx === 'pierce' || h.fx === 'meteor' || h.fx === 'judgement' || h.fx === 'blizzard');
+    u.atkAnim = crit ? 0.16 : (heavy ? 0.13 : 0.09);
+    u.atkAmt = crit ? 9 : (heavy ? 6 : 3);
+    u.atkDur = u.atkAnim;
+    this.emit({ t: 'shot', style: h.fx, x: p.x, y: p.y - 24, tx: ex, ty: ey, crit: crit, hero: u.hero, amt: u.atkAmt, dur: u.atkDur });
 
     switch (h.fx) {
       case 'slash':
@@ -535,19 +584,71 @@
     this.comboT -= dt; if (this.comboT <= 0) this.combo = 0;
     this.streakT -= dt; if (this.streakT <= 0) this.streak = 0;
 
+    // v1.5 synergy signature (activation feedback)
+    var synNow = this.synergySig();
+    if (synNow !== this.synSig) {
+      var was = {};
+      var prevParts = this.synSig.split(';');
+      for (var sp0 = 0; sp0 < prevParts.length; sp0++) {
+        var kv = prevParts[sp0].split(':');
+        if (kv[0]) was[kv[0]] = 1;
+      }
+      this.synSig = synNow;
+      var listNow = this.synergyList();
+      for (var sq = 0; sq < listNow.length; sq++) {
+        if (!was[listNow[sq].def.id]) this.emit({ t: 'synergy', id: listNow[sq].def.id, name: listNow[sq].def.name });
+      }
+    }
+
+    // v1.5 cursed chest / abyss deal timers
+    var synSlow = this.syn('slow');
+    if (this.chestPlan) {
+      this.chestPlan.t -= dt;
+      if (this.chestPlan.t <= 0) {
+        this.chestPlan = null;
+        if (!this.chest && this.chestCount < 3) {
+          this.chest = { x: 250 + this.rng() * 90, y: 182 + this.rng() * 12, life: 4.0, maxLife: 4.0, wob: this.rng() * 6 };
+          this.chestCount++;
+          this.stats.chests = (this.stats.chests || 0) + 1;
+          this.emit({ t: 'chestSpawn', x: this.chest.x, y: this.chest.y, life: this.chest.life });
+        }
+      }
+    }
+    if (this.chest) {
+      this.chest.life -= dt;
+      if (this.chest.life <= 0) {
+        this.emit({ t: 'chestGone', x: this.chest.x, y: this.chest.y });
+        this.chest = null;
+      }
+    }
+    if (this.dealCd > 0) this.dealCd -= dt;
+    if (this.deal) {
+      this.deal.life -= dt;
+      if (this.deal.life <= 0) {
+        this.emit({ t: 'dealGone' });
+        this.deal = null;
+        this.dealCd = 12;
+      }
+    } else if (this.gate <= 35 && this.gate > 0 && this.runes >= 3 && this.dealCd <= 0 && !this.lastStand && this.phase === 'play') {
+      this.deal = { life: 5.0, maxLife: 5.0 };
+      this.dealCount++;
+      this.stats.deals = (this.stats.deals || 0) + 1;
+      this.emit({ t: 'dealShow', life: this.deal.life });
+    }
+
     // enemies
     for (var i = this.enemies.length - 1; i >= 0; i--) {
       var e = this.enemies[i];
       if (e.dead || e.hp <= 0) { this.enemies.splice(i, 1); continue; }
       e.hitT = Math.max(0, e.hitT - dt);
-      var sp = e.spd * (e.slow > 0 ? 0.45 : 1);
+      var sp = e.spd * (e.slow > 0 ? 0.45 : 1) * (1 - synSlow);
       if (e.slow > 0) e.slow -= dt;
       var mdef = F.MONSTERS[e.kind] || {};
       if (mdef.siege && e.x <= mdef.siege.range) {
         e.siegeT = (e.siegeT === undefined ? 1.0 : e.siegeT) - dt;
         if (e.siegeT <= 0) {
           e.siegeT = mdef.siege.every;
-          var sd = Math.ceil(mdef.siege.dmg * F.waveInfo(this.wave).dmg);
+          var sd = Math.ceil(mdef.siege.dmg * F.waveInfo(this.wave).dmg * (1 - this.syn('guard')));
           this.emit({ t: 'siegeHit', x: e.x, y: e.y, amount: sd });
           if (!this.damageGate(sd)) return;
         }
@@ -555,7 +656,7 @@
       }
       e.x -= sp * dt;
       if (e.x <= F.STAGE.gateX) {
-        var dmg = Math.ceil((e.boss ? (this.mercy ? 26 : 32) : e.dmg) * F.waveInfo(this.wave).dmg);
+        var dmg = Math.ceil((e.boss ? (this.mercy ? 26 : 32) : e.dmg) * F.waveInfo(this.wave).dmg * (1 - this.syn('guard')));
         this.enemies.splice(i, 1);
         if (e.boss) this.boss = null;
         this.stats.leaked++;
@@ -575,7 +676,7 @@
         var before = this.enemies.length;
         this.heroAttack(u);
         var h = F.HEROES[u.hero];
-        var iv = h.cd / (1 + this.bless.aspd);
+        var iv = h.cd / ((1 + this.bless.aspd) * (1 + this.syn('aspd')));
         u.cd = this.enemies.length ? iv : 0.2;
         if (u.hero === 'shield' && this.time - (u.lastRepair || 0) > 9) {
           u.lastRepair = this.time;
@@ -592,6 +693,8 @@
 
   Game.prototype.waveClear = function () {
     this.waveActive = false;
+    if (this.chest) { this.emit({ t: 'chestGone', x: this.chest.x, y: this.chest.y }); this.chest = null; }
+    if (this.deal) { this.emit({ t: 'dealGone' }); this.deal = null; this.dealCd = 8; }
     var reward = 22 + Math.floor(this.wave * 1.5);
     this.souls += reward;
     var isBoss = this.wave % 5 === 0;
@@ -628,6 +731,43 @@
       this.gameOver();
       return false;
     }
+    return true;
+  };
+
+  /* ---------- v1.5 원터치 돌발 이벤트 ---------- */
+  Game.prototype.openChest = function () {
+    if (this.phase !== 'play' || !this.chest) return { ok: false };
+    var c = this.chest;
+    this.chest = null;
+    var boon = this.rng() < 0.5;
+    if (boon) {
+      this.runes += 3;
+      this.souls += 30;
+      this.emit({ t: 'chestResult', boon: true, x: c.x, y: c.y, runes: 3, souls: 30 });
+    } else {
+      var hurt = Math.ceil(6 * (1 - this.syn('guard')));
+      this.emit({ t: 'chestResult', boon: false, x: c.x, y: c.y, amount: hurt });
+      if (!this.damageGate(hurt)) return { ok: true, boon: false };
+    }
+    return { ok: true, boon: boon };
+  };
+
+  Game.prototype.acceptDeal = function () {
+    if (this.phase !== 'play' || !this.deal) return { ok: false };
+    if (this.runes < 3) return { ok: false };
+    this.runes -= 3;
+    this.gate = Math.min(this.gateMax, this.gate + 25);
+    this.deal = null;
+    this.dealCd = 18;
+    this.emit({ t: 'dealAccept', gate: this.gate });
+    return { ok: true };
+  };
+
+  Game.prototype.declineDeal = function () {
+    if (!this.deal) return false;
+    this.deal = null;
+    this.dealCd = 20;
+    this.emit({ t: 'dealGone' });
     return true;
   };
 
