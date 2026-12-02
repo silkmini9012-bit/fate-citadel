@@ -261,6 +261,24 @@
     fl2.addColorStop(1, 'rgba(80,50,140,0)');
     x.fillStyle = fl2; x.fillRect(0, 220, W, 140);
 
+    // ---- courtyard pillars
+    for (var pi = 0; pi < 2; pi++) {
+      var px = 300 + pi * 46, py = 250 + pi * 26;
+      var pg2 = x.createLinearGradient(px - 9, 0, px + 9, 0);
+      pg2.addColorStop(0, '#161020');
+      pg2.addColorStop(0.45, '#2c2438');
+      pg2.addColorStop(1, '#100c18');
+      x.fillStyle = pg2;
+      x.fillRect(px - 9, py - 66, 18, 66);
+      x.fillStyle = '#39304a';
+      x.fillRect(px - 12, py - 72, 24, 8);
+      x.fillRect(px - 11, py - 4, 22, 6);
+      x.strokeStyle = 'rgba(150,110,255,.35)';
+      x.lineWidth = 1;
+      x.beginPath(); x.moveTo(px, py - 56); x.lineTo(px, py - 30); x.stroke();
+      x.beginPath(); x.arc(px, py - 24, 3, 0, Math.PI * 2); x.stroke();
+    }
+
     // ---- gate
     var gate = this.img('prop_gate');
     if (gate) {

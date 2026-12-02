@@ -101,7 +101,7 @@
   var STAGE = { w: 390, h: 360, gateX: 84, enemyY: 190, bossY: 198 };
   function slotPos(slot) {
     var row = Math.floor(slot / 4), col = slot % 4;
-    return { x: 104 + col * 74, y: 244 + row * 52 };
+    return { x: 78 + col * 84, y: 246 + row * 53 };
   }
   function rankPower(rank) { return 1 + 0.9 * (Math.max(1, rank) - 1); }
   function unitRarity(u) {

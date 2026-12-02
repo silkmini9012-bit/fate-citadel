@@ -739,7 +739,8 @@
     try {
       var q = global.location.search || '';
       if (q.indexOf('dev=1') < 0) return false;
-      save.tutDone = true; save.auto = true;
+      save.tutDone = q.indexOf('tut=1') < 0;
+      save.auto = true;
       startRun();
       var m = /[?&]w=(\d+)/.exec(q);
       var w = m ? Math.max(1, Math.min(60, parseInt(m[1], 10))) : 1;
