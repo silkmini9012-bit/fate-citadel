@@ -344,7 +344,7 @@ img{display:block}
 @keyframes bwPulse{0%,100%{opacity:.86}50%{opacity:1}}
 
 /* 시너지 뱃지 */
-#synRow{position:absolute;left:6px;bottom:5px;z-index:4;display:flex;gap:3px;flex-wrap:wrap;max-width:236px;pointer-events:none}
+#synRow{position:absolute;left:6px;bottom:5px;z-index:4;display:flex;gap:3px;flex-wrap:nowrap;max-width:255px;overflow:hidden;pointer-events:none}
 .synChip{display:flex;align-items:center;gap:3px;font-size:8.5px;letter-spacing:.1px;color:#efe6ff;line-height:1.1;
   background:rgba(10,7,18,.84);border:1px solid var(--sc,#6a4fa0);border-radius:8px;padding:2px 5px;
   box-shadow:0 0 9px -3px var(--sc,#6a4fa0)}
@@ -3009,7 +3009,7 @@ img{display:block}
     var row = $('synRow');
     if (!row) return;
     row.innerHTML = '';
-    for (var j = 0; j < list.length && j < 4; j++) {
+    for (var j = 0; j < list.length && j < 3; j++) {
       var d = document.createElement('div');
       d.className = 'synChip';
       d.style.setProperty('--sc', list[j].def.color);

@@ -266,7 +266,7 @@
     var row = $('synRow');
     if (!row) return;
     row.innerHTML = '';
-    for (var j = 0; j < list.length && j < 4; j++) {
+    for (var j = 0; j < list.length && j < 3; j++) {
       var d = document.createElement('div');
       d.className = 'synChip';
       d.style.setProperty('--sc', list[j].def.color);
