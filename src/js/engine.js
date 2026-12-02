@@ -607,7 +607,7 @@
       if (this.chestPlan.t <= 0) {
         this.chestPlan = null;
         if (!this.chest && this.chestCount < 3) {
-          this.chest = { x: 250 + this.rng() * 90, y: 182 + this.rng() * 12, life: 4.0, maxLife: 4.0, wob: this.rng() * 6 };
+          this.chest = { x: 250 + this.rng() * 90, y: 196 + this.rng() * 8, life: 4.0, maxLife: 4.0, wob: this.rng() * 6 };
           this.chestCount++;
           this.stats.chests = (this.stats.chests || 0) + 1;
           this.emit({ t: 'chestSpawn', x: this.chest.x, y: this.chest.y, life: this.chest.life });

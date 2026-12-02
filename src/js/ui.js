@@ -1017,6 +1017,8 @@
       G.autoSummon = true; G.autoMerge = true;
       G.startWave(w);
       G.phase = 'play';
+      var mg = /[?&]gate=(\d+)/.exec(q);
+      if (mg) G.gate = Math.max(1, Math.min(100, parseInt(mg[1], 10)));
       if (q.indexOf('syn=1') >= 0) {
         G.board = new Array(12).fill(null);
         var synPool = ['flame', 'flame', 'frost', 'frost', 'angel', 'angel', 'shadow', 'shadow', 'storm', 'storm', 'apprentice', 'dragon'];
@@ -1031,7 +1033,7 @@
       }
       if (q.indexOf('chest=1') >= 0) {
         setTimeout(function () {
-          if (!G.chest) { G.chest = { x: 300, y: 190, life: 30, maxLife: 30, wob: 0 }; G.chestCount = 1; }
+          if (!G.chest) { G.chest = { x: 300, y: 200, life: 30, maxLife: 30, wob: 0 }; G.chestCount = 1; }
         }, 900);
       }
       if (q.indexOf('warn=1') >= 0 || q.indexOf('cutin=') >= 0 || q.indexOf('chest=1') >= 0 || q.indexOf('deal=1') >= 0) {

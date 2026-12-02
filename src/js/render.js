@@ -749,9 +749,16 @@
   Renderer.prototype.drawChest = function (ctx, t) {
     var c = this.game.chest;
     if (!c) return;
-    var x = num(c.x, 300), y = num(c.y, 190) + Math.sin(t * 3 + num(c.wob, 0)) * 2;
+    var x = num(c.x, 300), y = num(c.y, 200) + Math.sin(t * 3 + num(c.wob, 0)) * 2;
     var k = clamp(num(c.life, 4) / Math.max(0.01, num(c.maxLife, 4)), 0, 1);
-    var g = ctx.createRadialGradient(x, y + 4, 2, x, y + 4, 44);
+    // 위에서 내려오는 자줏빛 빛줄기
+    var beam = ctx.createLinearGradient(x, y - 82, x, y + 4);
+    beam.addColorStop(0, 'rgba(170,70,255,0)');
+    beam.addColorStop(0.65, 'rgba(190,100,255,.14)');
+    beam.addColorStop(1, 'rgba(235,160,255,.30)');
+    ctx.fillStyle = beam;
+    ctx.fillRect(x - 11, y - 82, 22, 86);
+    var g = ctx.createRadialGradient(x, y + 4, 2, x, y + 4, 50);
     g.addColorStop(0, 'rgba(190,90,255,.45)');
     g.addColorStop(0.6, 'rgba(150,50,220,.16)');
     g.addColorStop(1, 'rgba(120,40,200,0)');
@@ -760,7 +767,8 @@
 
     ctx.save();
     ctx.translate(x, y);
-    ctx.strokeStyle = 'rgba(190,120,255,' + (0.55 + 0.35 * Math.sin(t * 8)).toFixed(3) + ')';
+    ctx.scale(1.28, 1.28);
+    ctx.strokeStyle = 'rgba(200,130,255,' + (0.6 + 0.35 * Math.sin(t * 8)).toFixed(3) + ')';
     ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.ellipse(0, 6, 26 + Math.sin(t * 5) * 2, 9, 0, 0, Math.PI * 2); ctx.stroke();
     // crate body
