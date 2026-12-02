@@ -310,6 +310,7 @@
 
   /* ---------------- 운명의 룰렛 ---------------- */
   var GLYPH = ['◆', '◇', '◈', '✧', '✦'];
+  var CELL = 50;
 
   function buildRouletteStrip(result) {
     var strip = $('rouletteStrip');
@@ -332,11 +333,14 @@
 
   function openRoulette(res) {
     var land = buildRouletteStrip(res.rarity);
-    var to = land * 46 - 46;
-    sp.on = true; sp.t = 0; sp.dur = (global.SPIN_DUR || 0.8); sp.to = to; sp.from = to - 46 * 15;
+    var to = land * CELL - CELL;
+    sp.on = true; sp.t = 0; sp.dur = (global.SPIN_DUR || 0.8); sp.to = to; sp.from = to - CELL * 15;
     sp.result = res.rarity; sp.hero = res.hero; sp.tickAcc = 0;
     gambling = true;
     $('roulette').classList.remove('reveal', 'show');
+    var st0 = $('spinStamp');
+    st0.className = 'spinStamp';
+    st0.textContent = '';
     $('rouletteLabel').textContent = '운명을 가른다…';
     $('rouletteHint').textContent = '탭하면 결과가 열린다';
     void $('roulette').offsetWidth;
@@ -352,7 +356,14 @@
     var r = sp.result, hero = sp.hero;
     var rq = F.RARITY[r] || F.RARITY[0];
     $('roulette').classList.add('reveal');
-    $('rouletteLabel').innerHTML = '<b style="color:' + rq.color + ';text-shadow:0 0 14px ' + rq.color + '">' + rq.name + ' · ' + (F.HEROES[hero] ? F.HEROES[hero].name : '') + '</b>';
+    var st = $('spinStamp');
+    st.style.color = rq.color;
+    st.style.textShadow = '0 0 26px ' + rq.color + ',0 3px 0 #000';
+    st.textContent = rq.name;
+    st.className = 'spinStamp';
+    void st.offsetWidth;
+    st.className = 'spinStamp on';
+    $('rouletteLabel').innerHTML = '<span style="color:' + rq.color + '">' + (F.HEROES[hero] ? F.HEROES[hero].name : '') + '</span>';
     $('rouletteHint').textContent = '';
     flashScreen(r >= 4 ? '#ff4060' : r >= 3 ? '#ffcf5c' : r >= 2 ? '#c07bff' : null);
     sfx(r >= 4 ? 'myth' : r >= 3 ? 'jackpot' : r >= 2 ? 'rank' : 'click');
@@ -361,6 +372,7 @@
     setTimeout(function () {
       $('roulette').classList.remove('show', 'reveal');
       paused = $('pause').classList.contains('show');
+      st.className = 'spinStamp';
       if (r >= 3) {
         showCutIn({
           mode: r >= 4 ? 'myth' : 'legend',
@@ -1012,7 +1024,21 @@
       var ms = /[?&]spin=(\d+(?:\.\d+)?)/.exec(q);
       if (ms) global.SPIN_DUR = Math.max(0.3, Math.min(9, parseFloat(ms[1])));
       if (q.indexOf('cutin=myth') >= 0) {
-        setTimeout(function () { showCutIn({ mode: 'awaken', tag: 'MYTHIC AWAKEN', name: '심연의 파멸자', sub: '세 영혼이 하나로 공명했다', hero: 'abyss', myth: true }); }, 1400);
+        setTimeout(function () {
+          paused = true;
+          G.autoSummon = false;
+          showCutIn({ mode: 'awaken', tag: 'MYTHIC AWAKEN', name: '심연의 파멸자', sub: '세 영혼이 하나로 공명했다', hero: 'abyss', myth: true });
+        }, 1200);
+      }
+      if (q.indexOf('warn=1') >= 0) {
+        setTimeout(function () {
+          paused = true;
+          G.autoSummon = false;
+          var bw0 = $('bossWarn');
+          bw0.classList.remove('show');
+          void bw0.offsetWidth;
+          bw0.classList.add('show');
+        }, 2000);
       }
       if (q.indexOf('boost=') >= 0) {
         var pool = ['apprentice', 'shield', 'flame', 'frost', 'storm', 'shadow', 'angel', 'dragon'];

@@ -380,11 +380,11 @@ img{display:block}
 .wheelGlow{position:absolute;left:50%;top:50%;width:230px;height:190px;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle,rgba(170,90,255,.34),transparent 68%);opacity:.85;animation:wheelGlow 1.0s infinite}
 @keyframes wheelGlow{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.97)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
-.stripClip{position:relative;width:200px;height:138px;overflow:hidden;border-radius:10px;
+.stripClip{position:relative;width:210px;height:150px;overflow:hidden;border-radius:10px;
   background:linear-gradient(180deg,#0a0612,#180d2a 50%,#0a0612);border:1px solid #6a4fa0;
   box-shadow:0 0 26px rgba(140,80,255,.42) inset,0 0 20px rgba(0,0,0,.85)}
 .strip{position:absolute;left:0;right:0;top:0;will-change:transform}
-.rcell{height:46px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:16px;letter-spacing:2px;
+.rcell{height:50px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:16px;letter-spacing:2px;
   color:var(--c,#fff);border-bottom:1px solid rgba(255,255,255,.05);text-shadow:0 0 12px var(--c,#fff)}
 .rcell small{font-size:9px;letter-spacing:1px;opacity:.72}
 .needleL,.needleR{position:absolute;top:50%;margin-top:-7px;width:0;height:0;z-index:3;
@@ -392,7 +392,10 @@ img{display:block}
 .needleL{left:calc(50% - 112px);border-left:10px solid #ffd479;filter:drop-shadow(0 0 5px rgba(255,200,80,.9))}
 .needleR{right:calc(50% - 112px);border-right:10px solid #ffd479;filter:drop-shadow(0 0 5px rgba(255,200,80,.9))}
 .wheelCore{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:9px;color:#ffd479;opacity:0;z-index:2}
-.spinLabel{margin-top:10px;font-size:12px;letter-spacing:2px;color:#e6d8ff;min-height:18px}
+.spinLabel{margin-top:6px;font-size:12px;letter-spacing:2px;color:#e6d8ff;min-height:18px}
+.spinStamp{font-size:34px;letter-spacing:8px;line-height:1.1;opacity:0;min-height:0;transform:scale(.6)}
+.spinStamp.on{animation:stampIn .55s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes stampIn{0%{opacity:0;transform:scale(1.7);filter:brightness(2.6)}55%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
 .spinHint{margin-top:6px;font-size:9px;letter-spacing:2px;color:#9a8fbb;animation:blink 1.2s infinite}
 #roulette.reveal .stripClip{animation:wheelReveal .45s ease-out}
 #roulette.reveal .stripClip{border-color:#ffd479;box-shadow:0 0 34px rgba(255,200,80,.55) inset,0 0 26px rgba(255,180,60,.6)}
@@ -560,6 +563,7 @@ img{display:block}
       <div class="needleL"></div><div class="needleR"></div>
       <div class="wheelCore" id="rouletteCore">◈</div>
     </div>
+    <div class="spinStamp" id="spinStamp"></div>
     <div class="spinLabel" id="rouletteLabel">운명을 가른다…</div>
     <div class="spinHint" id="rouletteHint">탭하면 결과가 열린다</div>
   </div>
@@ -3019,6 +3023,7 @@ img{display:block}
 
   /* ---------------- 운명의 룰렛 ---------------- */
   var GLYPH = ['◆', '◇', '◈', '✧', '✦'];
+  var CELL = 50;
 
   function buildRouletteStrip(result) {
     var strip = $('rouletteStrip');
@@ -3041,11 +3046,14 @@ img{display:block}
 
   function openRoulette(res) {
     var land = buildRouletteStrip(res.rarity);
-    var to = land * 46 - 46;
-    sp.on = true; sp.t = 0; sp.dur = (global.SPIN_DUR || 0.8); sp.to = to; sp.from = to - 46 * 15;
+    var to = land * CELL - CELL;
+    sp.on = true; sp.t = 0; sp.dur = (global.SPIN_DUR || 0.8); sp.to = to; sp.from = to - CELL * 15;
     sp.result = res.rarity; sp.hero = res.hero; sp.tickAcc = 0;
     gambling = true;
     $('roulette').classList.remove('reveal', 'show');
+    var st0 = $('spinStamp');
+    st0.className = 'spinStamp';
+    st0.textContent = '';
     $('rouletteLabel').textContent = '운명을 가른다…';
     $('rouletteHint').textContent = '탭하면 결과가 열린다';
     void $('roulette').offsetWidth;
@@ -3061,7 +3069,14 @@ img{display:block}
     var r = sp.result, hero = sp.hero;
     var rq = F.RARITY[r] || F.RARITY[0];
     $('roulette').classList.add('reveal');
-    $('rouletteLabel').innerHTML = '<b style="color:' + rq.color + ';text-shadow:0 0 14px ' + rq.color + '">' + rq.name + ' · ' + (F.HEROES[hero] ? F.HEROES[hero].name : '') + '</b>';
+    var st = $('spinStamp');
+    st.style.color = rq.color;
+    st.style.textShadow = '0 0 26px ' + rq.color + ',0 3px 0 #000';
+    st.textContent = rq.name;
+    st.className = 'spinStamp';
+    void st.offsetWidth;
+    st.className = 'spinStamp on';
+    $('rouletteLabel').innerHTML = '<span style="color:' + rq.color + '">' + (F.HEROES[hero] ? F.HEROES[hero].name : '') + '</span>';
     $('rouletteHint').textContent = '';
     flashScreen(r >= 4 ? '#ff4060' : r >= 3 ? '#ffcf5c' : r >= 2 ? '#c07bff' : null);
     sfx(r >= 4 ? 'myth' : r >= 3 ? 'jackpot' : r >= 2 ? 'rank' : 'click');
@@ -3070,6 +3085,7 @@ img{display:block}
     setTimeout(function () {
       $('roulette').classList.remove('show', 'reveal');
       paused = $('pause').classList.contains('show');
+      st.className = 'spinStamp';
       if (r >= 3) {
         showCutIn({
           mode: r >= 4 ? 'myth' : 'legend',
@@ -3721,7 +3737,21 @@ img{display:block}
       var ms = /[?&]spin=(\d+(?:\.\d+)?)/.exec(q);
       if (ms) global.SPIN_DUR = Math.max(0.3, Math.min(9, parseFloat(ms[1])));
       if (q.indexOf('cutin=myth') >= 0) {
-        setTimeout(function () { showCutIn({ mode: 'awaken', tag: 'MYTHIC AWAKEN', name: '심연의 파멸자', sub: '세 영혼이 하나로 공명했다', hero: 'abyss', myth: true }); }, 1400);
+        setTimeout(function () {
+          paused = true;
+          G.autoSummon = false;
+          showCutIn({ mode: 'awaken', tag: 'MYTHIC AWAKEN', name: '심연의 파멸자', sub: '세 영혼이 하나로 공명했다', hero: 'abyss', myth: true });
+        }, 1200);
+      }
+      if (q.indexOf('warn=1') >= 0) {
+        setTimeout(function () {
+          paused = true;
+          G.autoSummon = false;
+          var bw0 = $('bossWarn');
+          bw0.classList.remove('show');
+          void bw0.offsetWidth;
+          bw0.classList.add('show');
+        }, 2000);
       }
       if (q.indexOf('boost=') >= 0) {
         var pool = ['apprentice', 'shield', 'flame', 'frost', 'storm', 'shadow', 'angel', 'dragon'];
