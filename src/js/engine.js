@@ -78,7 +78,7 @@
   };
 
   Game.prototype.summonCost = function () {
-    return Math.max(4, 10 - this.bless.cost);
+    return Math.max(4, 9 - this.bless.cost);
   };
 
   Game.prototype.emptySlots = function () {
@@ -140,8 +140,8 @@
     var best = -1, score = 1e9;
     for (var i = 0; i < 12; i++) {
       var u = this.board[i];
-      if (!u) continue;
-      var sc = F.unitRarity(u) * 10 + u.rank + (u.hero === 'shield' ? -0.5 : 0);
+      if (!u || u.rank > 1) continue;
+      var sc = F.unitRarity(u) * 10 + (u.hero === 'shield' ? -0.5 : 0);
       if (sc < score) { score = sc; best = i; }
     }
     return best;
@@ -155,7 +155,7 @@
       if (ws < 0) return { ok: false, why: 'full' };
       var removed = this.board[ws];
       this.board[ws] = null;
-      var refund = 4 + removed.rank * 3;
+      var refund = 0;
       this.souls += refund;
       var pp = F.slotPos(ws);
       this.emit({ t: 'replace', slot: ws, hero: removed.hero, gain: refund, x: pp.x, y: pp.y });
@@ -196,7 +196,7 @@
       (groups[k] = groups[k] || []).push(u);
     }
     var ready = [];
-    for (var g in groups) if (groups[g].length >= 2) ready.push(groups[g]);
+    for (var g in groups) if (groups[g].length >= 3) ready.push(groups[g]);
     return ready;
   };
 
@@ -210,9 +210,9 @@
     var merges = 0;
     for (var gi = 0; gi < groups.length; gi++) {
       var list = groups[gi].sort(function (a, b) { return a.slot - b.slot; });
-      while (list.length >= 2) {
-        var a = list.shift(), b = list.shift();
-        this.board[b.slot] = null;
+      while (list.length >= 3) {
+        var a = list.shift(), b = list.shift(), c = list.shift();
+        this.board[b.slot] = null; this.board[c.slot] = null;
         a.rank += 1;
         a.cd = Math.min(a.cd, 0.3);
         a.fxT = 1.0;
@@ -220,7 +220,7 @@
         this.stats.merges++;
         this.runes += 1 + this.bless.rune;
         var p = F.slotPos(a.slot);
-        this.emit({ t: 'merge', slot: a.slot, from: [b.slot], rank: a.rank, hero: a.hero,
+        this.emit({ t: 'merge', slot: a.slot, from: [b.slot, c.slot], rank: a.rank, hero: a.hero,
           rarity: F.unitRarity(a), x: p.x, y: p.y });
       }
     }
@@ -554,7 +554,7 @@
       }
       e.x -= sp * dt;
       if (e.x <= F.STAGE.gateX) {
-        var dmg = Math.ceil((e.boss ? 40 : e.dmg) * F.waveInfo(this.wave).dmg);
+        var dmg = Math.ceil((e.boss ? 32 : e.dmg) * F.waveInfo(this.wave).dmg);
         this.gate -= dmg;
         this.enemies.splice(i, 1);
         if (e.boss) this.boss = null;
@@ -592,7 +592,7 @@
 
   Game.prototype.waveClear = function () {
     this.waveActive = false;
-    var reward = 18 + Math.floor(this.wave * 1.5);
+    var reward = 22 + Math.floor(this.wave * 1.5);
     this.souls += reward;
     var isBoss = this.wave % 5 === 0;
     if (isBoss) { this.runes += 5; }

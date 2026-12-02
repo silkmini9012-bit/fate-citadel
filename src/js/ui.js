@@ -158,9 +158,9 @@
     var canMerge = groups.length > 0;
     $('btnMerge').classList.toggle('ready', canMerge);
     var cnt = 0;
-    for (var i = 0; i < groups.length; i++) cnt += Math.floor(groups[i].length / 2);
+    for (var i = 0; i < groups.length; i++) cnt += Math.floor(groups[i].length / 3);
     setText($('mergeBadge'), cnt);
-    setText($('mergeSub'), canMerge ? '즉시 승급' : '같은 영웅 2');
+    setText($('mergeSub'), canMerge ? '즉시 승급' : '같은 영웅 3');
     var cheapest = 1;
     setText($('gambleCost'), cheapest);
     $('btnGamble').classList.toggle('ready', G.runes >= 1);
@@ -419,7 +419,7 @@
     c.classList.add('show');
     c.querySelector('.step').textContent = 'STEP ' + step + ' / 3';
     if (step === 1) {
-      c.querySelector('.txt').innerHTML = '<b>소환</b>을 눌러 영웅을 불러라.<br>같은 영웅 2명이 모이면 합성할 수 있다.';
+      c.querySelector('.txt').innerHTML = '<b>소환</b>을 눌러 영웅을 불러라.<br>같은 영웅 3명이 모이면 합성할 수 있다.';
       tutTarget('btnSummon');
     } else if (step === 2) {
       c.querySelector('.txt').innerHTML = '영웅이 모였다! <b>합성</b>을 눌러<br>한 단계 위 등급으로 승급하라.';
