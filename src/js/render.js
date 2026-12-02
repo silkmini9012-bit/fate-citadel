@@ -81,184 +81,204 @@
     var x = c.getContext('2d');
     x.setTransform(sc * dpr, 0, 0, sc * dpr, 0, 0);
 
-    // sky
-    var sky = x.createLinearGradient(0, 0, 0, 180);
+    // ---- sky
+    var sky = x.createLinearGradient(0, 0, 0, 215);
     sky.addColorStop(0, '#05040b');
-    sky.addColorStop(0.45, '#100c20');
-    sky.addColorStop(0.8, '#1d1230');
-    sky.addColorStop(1, '#281638');
-    x.fillStyle = sky; x.fillRect(0, 0, W, 180);
+    sky.addColorStop(0.4, '#0f0b1c');
+    sky.addColorStop(0.75, '#1d1330');
+    sky.addColorStop(1, '#2a1838');
+    x.fillStyle = sky; x.fillRect(0, 0, W, 215);
 
-    // stars
-    for (var i = 0; i < 46; i++) {
-      var sx = (i * 97.13) % W, sy = (i * 53.7) % 96;
-      var a = 0.12 + ((i * 37) % 10) / 26;
+    for (var i = 0; i < 54; i++) {
+      var sx = (i * 97.13) % W, sy = (i * 53.7) % 118;
+      var a = 0.10 + ((i * 37) % 10) / 24;
       x.fillStyle = 'rgba(210,220,255,' + a.toFixed(3) + ')';
       x.fillRect(sx, sy, i % 7 === 0 ? 2 : 1, i % 7 === 0 ? 2 : 1);
     }
-    // moon
-    var mx = 316, my = 40, mr = 23;
-    var mg = x.createRadialGradient(mx, my, 2, mx, my, 64);
-    mg.addColorStop(0, 'rgba(226,232,255,.55)');
-    mg.addColorStop(0.35, 'rgba(180,190,240,.16)');
-    mg.addColorStop(1, 'rgba(120,130,200,0)');
-    x.fillStyle = mg; x.beginPath(); x.arc(mx, my, 64, 0, Math.PI * 2); x.fill();
-    var mface = x.createRadialGradient(mx - 7, my - 8, 2, mx, my, mr);
-    mface.addColorStop(0, '#f4f1e6');
-    mface.addColorStop(0.7, '#cfcbe0');
-    mface.addColorStop(1, '#9a96b8');
-    x.fillStyle = mface; x.beginPath(); x.arc(mx, my, mr, 0, Math.PI * 2); x.fill();
-    x.fillStyle = 'rgba(120,116,150,.35)';
-    x.beginPath(); x.arc(mx - 6, my + 3, 5, 0, Math.PI * 2); x.fill();
-    x.beginPath(); x.arc(mx + 7, my - 5, 3.4, 0, Math.PI * 2); x.fill();
-    x.beginPath(); x.arc(mx + 2, my + 11, 2.6, 0, Math.PI * 2); x.fill();
 
-    // clouds
-    x.save();
-    for (var ci = 0; ci < 7; ci++) {
-      var cx = (ci * 71) % (W + 120) - 40, cy = 18 + (ci * 29) % 60;
-      var cg = x.createRadialGradient(cx, cy, 4, cx, cy, 60);
-      cg.addColorStop(0, 'rgba(60,50,90,.35)');
+    // ---- moon
+    var mx = 320, my = 44, mr = 25;
+    var mg = x.createRadialGradient(mx, my, 2, mx, my, 72);
+    mg.addColorStop(0, 'rgba(226,232,255,.5)');
+    mg.addColorStop(0.35, 'rgba(180,190,240,.15)');
+    mg.addColorStop(1, 'rgba(120,130,200,0)');
+    x.fillStyle = mg; x.beginPath(); x.arc(mx, my, 72, 0, Math.PI * 2); x.fill();
+    var mface = x.createRadialGradient(mx - 8, my - 9, 2, mx, my, mr);
+    mface.addColorStop(0, '#f6f2e4');
+    mface.addColorStop(0.7, '#d2cde2');
+    mface.addColorStop(1, '#9d98bc');
+    x.fillStyle = mface; x.beginPath(); x.arc(mx, my, mr, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(120,116,150,.32)';
+    x.beginPath(); x.arc(mx - 6, my + 3, 5, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(mx + 8, my - 5, 3.6, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(mx + 2, my + 12, 2.8, 0, Math.PI * 2); x.fill();
+
+    // ---- clouds
+    for (var ci = 0; ci < 8; ci++) {
+      var cx = (ci * 67) % (W + 130) - 46, cy = 16 + (ci * 31) % 74;
+      var cg = x.createRadialGradient(cx, cy, 4, cx, cy, 66);
+      cg.addColorStop(0, 'rgba(58,48,88,.4)');
       cg.addColorStop(1, 'rgba(30,25,50,0)');
       x.fillStyle = cg;
-      x.beginPath(); x.ellipse(cx, cy, 66, 18, 0, 0, Math.PI * 2); x.fill();
+      x.beginPath(); x.ellipse(cx, cy, 72, 19, 0, 0, Math.PI * 2); x.fill();
     }
-    x.restore();
 
-    // distant citadel silhouette
-    x.fillStyle = '#0a0814';
+    // ---- distant citadel
+    x.fillStyle = '#090713';
     x.beginPath();
-    x.moveTo(0, 150);
-    var spires = [[8, 60], [22, 104], [34, 78], [46, 118], [58, 96], [74, 132], [88, 88], [104, 126], [120, 100], [140, 138], [160, 112], [178, 142], [200, 120], [220, 146], [248, 118], [270, 140], [292, 108], [312, 138], [334, 118], [352, 144], [370, 126], [390, 150]];
+    x.moveTo(0, 172);
+    var spires = [[8, 74], [20, 122], [32, 92], [44, 136], [56, 110], [72, 150], [86, 100], [102, 142], [118, 114], [138, 154], [158, 126], [176, 158], [198, 134], [218, 160], [246, 132], [268, 154], [290, 120], [310, 152], [332, 132], [350, 158], [370, 140], [390, 164]];
     for (var si = 0; si < spires.length; si++) x.lineTo(spires[si][0], spires[si][1]);
-    x.lineTo(W, 160); x.lineTo(0, 160); x.closePath(); x.fill();
-    x.fillStyle = 'rgba(120,90,200,.16)';
-    for (var wi = 0; wi < 5; wi++) {
-      var wx = 40 + wi * 78;
-      x.fillRect(wx, 118 + (wi % 2) * 8, 2, 3);
+    x.lineTo(W, 180); x.lineTo(0, 180); x.closePath(); x.fill();
+    x.fillStyle = 'rgba(140,100,220,.2)';
+    for (var wi = 0; wi < 7; wi++) {
+      var wx = 34 + wi * 52;
+      x.fillRect(wx, 132 + (wi % 2) * 8, 2, 3);
     }
 
-    // wall / bridge band
-    var wallTop = 108, wallFoot = 180;
+    // ---- rampart walkway
+    var wallTop = 126, wallFoot = 212;
     var wg = x.createLinearGradient(0, wallTop, 0, wallFoot);
-    wg.addColorStop(0, '#3b3349');
-    wg.addColorStop(0.35, '#302940');
-    wg.addColorStop(0.8, '#221d30');
-    wg.addColorStop(1, '#191423');
+    wg.addColorStop(0, '#3d3550');
+    wg.addColorStop(0.3, '#332b45');
+    wg.addColorStop(0.72, '#241e33');
+    wg.addColorStop(1, '#1a1524');
     x.fillStyle = wg;
     x.beginPath();
-    x.moveTo(0, wallTop + 2); x.lineTo(W, wallTop - 6); x.lineTo(W, wallFoot); x.lineTo(0, wallFoot + 8);
+    x.moveTo(0, wallTop + 4); x.lineTo(W, wallTop - 6); x.lineTo(W, wallFoot - 4); x.lineTo(0, wallFoot + 6);
     x.closePath(); x.fill();
 
-    // stone joints on the walkway
+    // walkway cobbles (the road the horde charges down)
     x.save();
     x.beginPath();
-    x.moveTo(0, wallTop + 2); x.lineTo(W, wallTop - 6); x.lineTo(W, wallFoot); x.lineTo(0, wallFoot + 8);
+    x.moveTo(0, 150); x.lineTo(W, 142); x.lineTo(W, 206); x.lineTo(0, 212);
     x.closePath(); x.clip();
-    for (var row = 0; row < 4; row++) {
-      var yy = wallTop + 10 + row * 18;
-      x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = 1;
-      x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy - 6); x.stroke();
-      for (var bx = (row % 2) * 21; bx < W; bx += 42) {
-        x.beginPath(); x.moveTo(bx, yy); x.lineTo(bx - 4, yy + 18); x.stroke();
+    var road = x.createLinearGradient(0, 148, 0, 210);
+    road.addColorStop(0, 'rgba(120,110,150,.18)');
+    road.addColorStop(0.5, 'rgba(90,80,120,.10)');
+    road.addColorStop(1, 'rgba(40,34,60,.05)');
+    x.fillStyle = road; x.fillRect(0, 140, W, 74);
+    x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 1;
+    for (var ry = 156; ry < 206; ry += 15) {
+      x.beginPath(); x.moveTo(0, ry + 3); x.lineTo(W, ry - 3); x.stroke();
+      for (var rxv = (ry % 30); rxv < W; rxv += 38) {
+        x.beginPath(); x.moveTo(rxv, ry); x.lineTo(rxv - 5, ry + 15); x.stroke();
       }
     }
-    // stone highlights
-    for (var hx = 6; hx < W; hx += 42) {
-      x.fillStyle = 'rgba(150,140,190,.07)';
-      x.fillRect(hx, wallTop + 12, 36, 1);
-      x.fillRect(hx + 10, wallTop + 30, 34, 1);
-    }
-    // faint top light
-    var lg = x.createLinearGradient(0, wallTop, 0, wallTop + 16);
-    lg.addColorStop(0, 'rgba(150,140,200,.18)');
-    lg.addColorStop(1, 'rgba(150,140,200,0)');
-    x.fillStyle = lg; x.fillRect(0, wallTop - 4, W, 20);
     x.restore();
 
-    // crenellations along back edge
-    for (var ci2 = 0; ci2 < 15; ci2++) {
-      var bx2 = ci2 * 28 - 6, by2 = wallTop - 10 - ci2 * 0.42;
-      x.fillStyle = '#332c40';
-      x.fillRect(bx2, by2, 16, 12);
-      x.fillStyle = '#443a55';
-      x.fillRect(bx2, by2, 16, 3);
-      x.fillStyle = 'rgba(0,0,0,.28)';
-      x.fillRect(bx2 + 13, by2, 3, 12);
+    // stone joints on the wall face
+    x.save();
+    x.beginPath();
+    x.moveTo(0, wallTop + 4); x.lineTo(W, wallTop - 6); x.lineTo(W, wallFoot - 4); x.lineTo(0, wallFoot + 6);
+    x.closePath(); x.clip();
+    for (var row = 0; row < 3; row++) {
+      var yy = wallTop + 8 + row * 26;
+      x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy - 6); x.stroke();
+      for (var bx = (row % 2) * 23; bx < W; bx += 46) {
+        x.beginPath(); x.moveTo(bx, yy); x.lineTo(bx - 5, yy + 26); x.stroke();
+      }
+    }
+    x.restore();
+
+    // ---- crenellations
+    for (var ci2 = 0; ci2 < 16; ci2++) {
+      var bx2 = ci2 * 27 - 8, by2 = wallTop - 15 - ci2 * 0.36;
+      x.fillStyle = '#3b3350';
+      x.fillRect(bx2, by2, 17, 14);
+      x.fillStyle = '#544769';
+      x.fillRect(bx2, by2, 17, 3.5);
+      x.fillStyle = 'rgba(0,0,0,.3)';
+      x.fillRect(bx2 + 14, by2, 3, 14);
     }
 
-    // courtyard floor
-    var fg = x.createLinearGradient(0, 178, 0, H);
-    fg.addColorStop(0, '#151020');
-    fg.addColorStop(0.5, '#120e1b');
-    fg.addColorStop(1, '#0a0812');
-    x.fillStyle = fg; x.fillRect(0, 176, W, H - 176);
+    // ---- banners on the wall
+    for (var bi = 0; bi < 2; bi++) {
+      var bxp = 232 + bi * 74, byp = 158;
+      x.fillStyle = '#3a1220';
+      x.beginPath();
+      x.moveTo(bxp, byp); x.lineTo(bxp + 22, byp); x.lineTo(bxp + 22, byp + 30);
+      x.lineTo(bxp + 11, byp + 24); x.lineTo(bxp, byp + 30); x.closePath(); x.fill();
+      x.fillStyle = '#7d2438';
+      x.beginPath();
+      x.moveTo(bxp + 2, byp + 1); x.lineTo(bxp + 20, byp + 1); x.lineTo(bxp + 20, byp + 27);
+      x.lineTo(bxp + 11, byp + 22); x.lineTo(bxp + 2, byp + 27); x.closePath(); x.fill();
+      x.fillStyle = 'rgba(255,180,90,.5)';
+      x.fillRect(bxp + 10, byp + 8, 2, 8);
+      x.fillRect(bxp + 7, byp + 11, 8, 2);
+    }
 
-    // floor tiles perspective
+    // ---- courtyard
+    var fg = x.createLinearGradient(0, 206, 0, H);
+    fg.addColorStop(0, '#171122');
+    fg.addColorStop(0.45, '#120e1b');
+    fg.addColorStop(1, '#090710');
+    x.fillStyle = fg; x.fillRect(0, 204, W, H - 204);
+
     x.save();
-    x.strokeStyle = 'rgba(105,95,140,.13)';
+    x.strokeStyle = 'rgba(110,98,150,.13)';
     x.lineWidth = 1;
-    for (var fy = 186; fy < H; fy += 22) {
-      x.beginPath(); x.moveTo(0, fy); x.lineTo(W, fy + (fy - 178) * 0.12); x.stroke();
+    for (var fy = 218; fy < H; fy += 24) {
+      x.beginPath(); x.moveTo(0, fy); x.lineTo(W, fy + (fy - 206) * 0.1); x.stroke();
     }
-    for (var fx2 = 10; fx2 < W; fx2 += 46) {
-      x.beginPath(); x.moveTo(fx2, 178); x.lineTo(fx2 - (fx2 - 195) * 0.42, H); x.stroke();
+    for (var fx2 = 6; fx2 < W; fx2 += 48) {
+      x.beginPath(); x.moveTo(fx2, 206); x.lineTo(fx2 - (fx2 - 195) * 0.34, H); x.stroke();
     }
     x.restore();
 
-    // rune circle behind formation
+    // rune circle under the formation
     x.save();
-    x.translate(236, 268);
-    x.scale(1, 0.42);
-    var rg = x.createRadialGradient(0, 0, 10, 0, 0, 128);
-    rg.addColorStop(0, 'rgba(110,70,200,.13)');
+    x.translate(238, 316);
+    x.scale(1, 0.4);
+    var rg = x.createRadialGradient(0, 0, 10, 0, 0, 140);
+    rg.addColorStop(0, 'rgba(110,70,200,.14)');
     rg.addColorStop(0.7, 'rgba(90,60,170,.07)');
     rg.addColorStop(1, 'rgba(60,40,120,0)');
-    x.fillStyle = rg; x.beginPath(); x.arc(0, 0, 128, 0, Math.PI * 2); x.fill();
-    x.strokeStyle = 'rgba(150,110,255,.28)'; x.lineWidth = 1.6;
-    x.beginPath(); x.arc(0, 0, 96, 0, Math.PI * 2); x.stroke();
-    x.beginPath(); x.arc(0, 0, 70, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = rg; x.beginPath(); x.arc(0, 0, 140, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(160,120,255,.3)'; x.lineWidth = 1.6;
+    x.beginPath(); x.arc(0, 0, 108, 0, Math.PI * 2); x.stroke();
+    x.beginPath(); x.arc(0, 0, 78, 0, Math.PI * 2); x.stroke();
     for (var a = 0; a < 12; a++) {
       var ang = a / 12 * Math.PI * 2;
       x.beginPath();
-      x.moveTo(Math.cos(ang) * 70, Math.sin(ang) * 70);
-      x.lineTo(Math.cos(ang) * 96, Math.sin(ang) * 96);
+      x.moveTo(Math.cos(ang) * 78, Math.sin(ang) * 78);
+      x.lineTo(Math.cos(ang) * 108, Math.sin(ang) * 108);
       x.stroke();
     }
     x.restore();
 
+    // wall foot shadow
+    var sg = x.createLinearGradient(0, 204, 0, 238);
+    sg.addColorStop(0, 'rgba(0,0,0,.55)');
+    sg.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = sg; x.fillRect(0, 204, W, 34);
+
     // formation rim light
-    var fl2 = x.createLinearGradient(0, 196, 0, 312);
+    var fl2 = x.createLinearGradient(0, 224, 0, 360);
     fl2.addColorStop(0, 'rgba(120,90,200,0)');
     fl2.addColorStop(0.45, 'rgba(110,80,190,.10)');
     fl2.addColorStop(1, 'rgba(80,50,140,0)');
-    x.fillStyle = fl2; x.fillRect(0, 190, W, 122);
+    x.fillStyle = fl2; x.fillRect(0, 220, W, 140);
 
-    // wall foot shadow
-    var sg = x.createLinearGradient(0, 176, 0, 208);
-    sg.addColorStop(0, 'rgba(0,0,0,.55)');
-    sg.addColorStop(1, 'rgba(0,0,0,0)');
-    x.fillStyle = sg; x.fillRect(0, 176, W, 32);
-
-    // gate
+    // ---- gate
     var gate = this.img('prop_gate');
     if (gate) {
-      var gh = 236, gw = gh * gate.width / gate.height;
-      var gx = -gw * 0.16, gy = 168 - gh * 0.72;
+      var gh = 208, gw = gh * gate.width / gate.height;
+      var gx = -gw * 0.34, gy = 300 - gh;
       x.save();
-      x.globalAlpha = 0.98;
       x.drawImage(gate, gx, gy, gw, gh);
       x.restore();
-      var glow = x.createRadialGradient(gx + gw * 0.55, gy + gh * 0.5, 6, gx + gw * 0.55, gy + gh * 0.5, 90);
-      glow.addColorStop(0, 'rgba(190,120,255,.16)');
+      var glow = x.createRadialGradient(gx + gw * 0.52, gy + gh * 0.5, 6, gx + gw * 0.52, gy + gh * 0.5, 100);
+      glow.addColorStop(0, 'rgba(190,120,255,.18)');
       glow.addColorStop(1, 'rgba(120,60,255,0)');
-      x.fillStyle = glow; x.beginPath(); x.arc(gx + gw * 0.55, gy + gh * 0.5, 90, 0, Math.PI * 2); x.fill();
+      x.fillStyle = glow; x.beginPath(); x.arc(gx + gw * 0.52, gy + gh * 0.5, 100, 0, Math.PI * 2); x.fill();
     }
 
-    // vignette
-    var vg = x.createRadialGradient(W / 2, H * 0.45, 60, W / 2, H * 0.5, 300);
+    // ---- vignette
+    var vg = x.createRadialGradient(W / 2, H * 0.46, 70, W / 2, H * 0.5, 330);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,.62)');
+    vg.addColorStop(1, 'rgba(0,0,0,.66)');
     x.fillStyle = vg; x.fillRect(0, 0, W, H);
 
     this.bg = c;
@@ -379,7 +399,7 @@
     var p = F.slotPos(u.slot);
     var row = Math.floor(u.slot / 4);
     var myth = h.rarity >= 4;
-    var baseH = myth ? 74 : (u.rank >= 3 ? 60 : 54);
+    var baseH = myth ? 86 : (u.rank >= 3 ? 74 : 66);
     var bob = Math.sin(t * 2.2 + u.slot * 1.3) * 1.3;
     var lunge = u.atkAnim > 0 ? Math.sin((1 - u.atkAnim / 0.24) * Math.PI) * 7 : 0;
     var x = p.x + lunge, y = p.y + bob;
@@ -602,7 +622,7 @@
   };
 
   Renderer.prototype.drawTorches = function (ctx, t) {
-    var spots = [[130, 178], [232, 176], [330, 174]];
+    var spots = [[166, 206], [252, 204], [338, 202]];
     for (var i = 0; i < spots.length; i++) {
       var x = spots[i][0], y = spots[i][1];
       var fl = 0.75 + Math.sin(t * 9 + i * 2.1) * 0.18 + Math.sin(t * 21 + i) * 0.07;

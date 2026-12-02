@@ -18,8 +18,12 @@ TARGETS = {
 }
 
 
-def key(path, target_h):
+def key(path, target_h, crop_w=None):
     im = Image.open(path).convert('RGBA')
+    if crop_w:
+        cw = int(im.width * crop_w)
+        x0 = (im.width - cw) // 2
+        im = im.crop((x0, 0, x0 + cw, im.height))
     # trim uniform border first to speed up
     a = np.asarray(im).astype(np.float32)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
@@ -62,7 +66,7 @@ def main():
         if not os.path.exists(p):
             print('skip', name)
             continue
-        res = key(p, h)
+        res = key(p, h, 0.58 if name == 'prop_gate' else None)
         dst = os.path.join(OUT, name + '.webp')
         res.save(dst, 'WEBP', quality=92, method=6)
         made.append((name, res.size, os.path.getsize(dst)))

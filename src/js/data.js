@@ -45,11 +45,11 @@
   ];
 
   var MONSTERS = {
-    goblin:   { id: 'goblin',   name: '고블린 약탈자', art: 'mon_goblin',   hp: 55,   spd: 32, dmg: 4,  size: 42, souls: 2, flip: true,  armor: 1 },
-    skeleton: { id: 'skeleton', name: '해골 기사',   art: 'mon_skeleton', hp: 82,   spd: 25, dmg: 6,  size: 50, souls: 3, flip: true,  armor: 1 },
-    wraith:   { id: 'wraith',   name: '망령',       art: 'mon_wraith',   hp: 63,   spd: 45, dmg: 4,  size: 40, souls: 3, flip: true,  armor: 1, noSlow: true, siege: { range: 206, every: 3.6, dmg: 2 } },
-    golem:    { id: 'golem',    name: '어둠의 골렘', art: 'mon_golem',    hp: 240,  spd: 17, dmg: 12, size: 62, souls: 6, flip: false, armor: 0.72 },
-    boss:     { id: 'boss',     name: '심연의 마왕', art: 'mon_boss',     hp: 1700, spd: 13, dmg: 20, size: 104, souls: 30, flip: false, armor: 0.88, boss: true }
+    goblin:   { id: 'goblin',   name: '고블린 약탈자', art: 'mon_goblin',   hp: 55,   spd: 32, dmg: 4,  size: 54, souls: 2, flip: true,  armor: 1 },
+    skeleton: { id: 'skeleton', name: '해골 기사',   art: 'mon_skeleton', hp: 82,   spd: 25, dmg: 6,  size: 64, souls: 3, flip: true,  armor: 1 },
+    wraith:   { id: 'wraith',   name: '망령',       art: 'mon_wraith',   hp: 63,   spd: 45, dmg: 4,  size: 52, souls: 3, flip: true,  armor: 1, noSlow: true, siege: { range: 206, every: 3.6, dmg: 2 } },
+    golem:    { id: 'golem',    name: '어둠의 골렘', art: 'mon_golem',    hp: 240,  spd: 17, dmg: 12, size: 78, souls: 6, flip: false, armor: 0.72 },
+    boss:     { id: 'boss',     name: '심연의 마왕', art: 'mon_boss',     hp: 1700, spd: 13, dmg: 20, size: 132, souls: 30, flip: false, armor: 0.88, boss: true }
   };
 
   var RECIPES = [
@@ -98,10 +98,10 @@
   }
 
   // stage coordinate helpers (logical 390x312 stage)
-  var STAGE = { w: 390, h: 312, gateX: 84, enemyY: 166, bossY: 174 };
+  var STAGE = { w: 390, h: 360, gateX: 84, enemyY: 190, bossY: 198 };
   function slotPos(slot) {
     var row = Math.floor(slot / 4), col = slot % 4;
-    return { x: 100 + col * 74, y: 228 + row * 38 };
+    return { x: 100 + col * 74, y: 240 + row * 58 };
   }
   function rankPower(rank) { return 1 + 0.9 * (Math.max(1, rank) - 1); }
   function unitRarity(u) {
