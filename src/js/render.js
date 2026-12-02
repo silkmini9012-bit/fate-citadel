@@ -792,23 +792,29 @@
 
     // 남은 시간 게이지
     var bw = 40;
-    ctx.fillStyle = 'rgba(0,0,0,.7)';
-    ctx.fillRect(x - bw / 2 - 1, y - 34, bw + 2, 5);
+    ctx.fillStyle = 'rgba(0,0,0,.78)';
+    ctx.fillRect(x - bw / 2 - 1, y - 38, bw + 2, 5);
     ctx.fillStyle = k > 0.4 ? '#ffd479' : '#ff4d6d';
-    ctx.fillRect(x - bw / 2, y - 33, bw * k, 3);
-    ctx.font = '700 10px "Galmuri11",sans-serif';
+    ctx.fillRect(x - bw / 2, y - 37, bw * k, 3);
+    ctx.font = '700 11px "Galmuri11",sans-serif';
     ctx.textAlign = 'center';
     var warn = this.game.gate <= 20;
-    var label = warn ? '⚠ 탭 · 성문 피해' : '탭!';
+    var label = warn ? '⚠ 탭 · 성문 피해' : '탭! 열기';
     var tw = ctx.measureText(label).width;
-    ctx.fillStyle = 'rgba(8,4,14,.78)';
-    ctx.fillRect(x - tw / 2 - 4, y - 47, tw + 8, 14);
-    ctx.strokeStyle = warn ? 'rgba(255,90,120,.7)' : 'rgba(255,210,120,.55)';
+    ctx.fillStyle = 'rgba(8,4,14,.86)';
+    ctx.fillRect(x - tw / 2 - 5, y - 58, tw + 10, 17);
+    ctx.strokeStyle = warn ? 'rgba(255,90,120,.85)' : 'rgba(255,210,120,.7)';
     ctx.lineWidth = 1;
-    ctx.strokeRect(x - tw / 2 - 4, y - 47, tw + 8, 14);
-    ctx.fillStyle = warn ? 'rgba(255,140,160,' + (0.7 + 0.3 * Math.sin(t * 8)).toFixed(3) + ')' : 'rgba(255,224,168,' + (0.65 + 0.35 * Math.sin(t * 8)).toFixed(3) + ')';
-    ctx.fillText(label, x, y - 37);
+    ctx.strokeRect(x - tw / 2 - 5, y - 58, tw + 10, 17);
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = 'rgba(10,4,16,.95)';
+    ctx.strokeText(label, x, y - 49.5);
+    ctx.fillStyle = warn ? (Math.sin(t * 8) > 0 ? '#ff9aa8' : '#ffd0d6') : '#ffe9b8';
+    ctx.fillText(label, x, y - 49.5);
+    ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
+    ctx.lineWidth = 1;
   };
 
   Renderer.prototype.render = function (dt, t) {
