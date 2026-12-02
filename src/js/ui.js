@@ -28,7 +28,7 @@
   var cutInAt = 0, cutInMode = 'legend';
   var gambling = false;
   var sp = { on: false, t: 0, dur: 0.8, from: 0, to: 0, result: 0, hero: '', tickAcc: 0 };
-  var lastSynSig = '', lastComboMark = 0, gateWarnT = 0;
+  var lastSynSig = '', lastComboMark = 0, gateWarnT = 0, lastTension = -1;
 
   /* ---------------- asset loading ---------------- */
   function loadAssets(cb) {
@@ -197,12 +197,12 @@
       cb.classList.toggle('big', G.combo >= 50);
     } else { cb.classList.remove('show'); cb.classList.remove('big'); }
     var tn = $('tension');
-    tn.className = '';
+    var tier = 0;
     if (G.phase === 'play') {
-      if (G.combo >= 30) tn.classList.add('t3');
-      else if (G.combo >= 15) tn.classList.add('t2');
-      else if (G.combo >= 8) tn.classList.add('t1');
+      tier = G.combo >= 30 ? 3 : G.combo >= 15 ? 2 : G.combo >= 8 ? 1 : 0;
     }
+    tn.className = tier === 3 ? 't3' : tier === 2 ? 't2' : tier === 1 ? 't1' : '';
+    if (tier !== lastTension) { lastTension = tier; if (A && A.setTension) A.setTension(tier); }
     if (G.combo >= 50 && lastComboMark < 50) { lastComboMark = 50; banner('COMBO 50', '전장이 뜨겁다'); flashScreen('#ffb347'); }
     else if (G.combo >= 75 && lastComboMark < 75) { lastComboMark = 75; banner('COMBO 75', '심연이 움츠러든다'); flashScreen('#ffcf5c'); }
     else if (G.combo < 10) lastComboMark = 0;
@@ -398,7 +398,12 @@
     if (strip) strip.style.transform = 'translateY(' + (-off).toFixed(1) + 'px)';
     sp.tickAcc += dt;
     var gap = 0.035 + 0.11 * k * k;
-    if (sp.tickAcc >= gap) { sp.tickAcc = 0; sfx('tick'); }
+    if (sp.tickAcc >= gap) {
+      sp.tickAcc = 0;
+      // 회전이 느려질수록 음이 올라간다 (긴장 상승)
+      if (A && A.tone) A.tone(620 + k * 1150, 0.028, 'square', 0.05);
+      else sfx('tick');
+    }
     if (k >= 1) finishSpin();
   }
 
@@ -1028,6 +1033,7 @@
           paused = true;
           G.autoSummon = false;
           showCutIn({ mode: 'awaken', tag: 'MYTHIC AWAKEN', name: '심연의 파멸자', sub: '세 영혼이 하나로 공명했다', hero: 'abyss', myth: true });
+          if (q.indexOf('hold=1') >= 0) clearTimeout(jackpotTimer);
         }, 1200);
       }
       if (q.indexOf('warn=1') >= 0) {
@@ -1035,9 +1041,10 @@
           paused = true;
           G.autoSummon = false;
           var bw0 = $('bossWarn');
-          bw0.classList.remove('show');
+          bw0.classList.remove('show', 'hold');
           void bw0.offsetWidth;
           bw0.classList.add('show');
+          if (q.indexOf('hold=1') >= 0) bw0.classList.add('hold');
         }, 2000);
       }
       if (q.indexOf('boost=') >= 0) {

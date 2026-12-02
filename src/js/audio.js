@@ -196,6 +196,16 @@
     } catch (e) { /* ignore */ }
   };
 
+  SFX.prototype.setTension = function (t) {
+    this.tension = t || 0;
+    if (this.bgmGain) {
+      try { this.bgmGain.gain.value = 0.55 + Math.min(3, this.tension) * 0.16; } catch (e) { /* ignore */ }
+    }
+    if (this.tension >= 2 && this.on && this.ctx) {
+      this.tone(146.8, 0.22, 'triangle', 0.05, 146.8);
+    }
+  };
+
   SFX.prototype.setEnabled = function (v) {
     this.on = !!v;
     if (this.master) this.master.gain.value = this.on ? 0.45 : 0;
