@@ -10,7 +10,7 @@ ENGINE = open(os.path.join(ROOT, 'src/js/engine.js'), encoding='utf-8').read()
 BOT = r"""
 function runOne(seed, policy) {
   var g = new FateGame({seed: seed});
-  g.phase = 'play';
+  g.phase = 'play'; g.mercy = true;
   var dt = 1/30, t = 0, guard = 0;
   var summonT = 0, mergeT = 0, gambleT = 0;
   g.startWave(1);

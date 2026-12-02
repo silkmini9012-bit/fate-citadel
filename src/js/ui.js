@@ -325,7 +325,11 @@
           sfx('clear');
           if (e.w === 5 && !save.auto) {
             save.auto = true; persist();
-            setTimeout(function () { toast('자동 소환 해금! 상단 자동 버튼을 켜세요'); sfx('unlock'); }, 700);
+            setTimeout(function () {
+              banner('보스 격파', '자동 전투 해금 · 상단 자동을 켜라');
+              sfx('unlock');
+              toast('자동 소환·합성이 해금됐다!');
+            }, 700);
           }
           break;
         case 'bless':
@@ -519,6 +523,7 @@
     if (!r.ok) { toast('합성할 영웅 3명이 없다'); sfx('click'); return; }
     updateBoard(true);
     syncHud(true);
+    if (!tut.active && G.stats.merges === 0) toast('같은 영웅 3명을 모으면 합성! 마석이 쌓인다');
   }
 
   function openGamble() {
@@ -622,6 +627,7 @@
     $('title').classList.add('hide');
     setTimeout(function () { if (R) R.resize(); }, 30);
     G.reset();
+    G.mercy = !(save.best > 0);
     G.phase = 'play';
     lastBoardSig = '';
     selectedSlot = -1;

@@ -63,6 +63,7 @@
     this.stats = { summons: 0, merges: 0, mythics: 0, best: 0, dmg: 0, leaked: 0 };
     this.tutorial = false;
     this.lastStand = false;
+    this.mercy = false;
     this.paused = false;
     this.events.length = 0;
   };
@@ -346,7 +347,7 @@
 
   Game.prototype.spawnEnemy = function (kind, elite, info, treasure) {
     var m = F.MONSTERS[kind] || F.MONSTERS.goblin;
-    var hp = m.hp * (info ? info.hp : 1) * (elite ? 1.9 : 1) * (F.BAL ? F.BAL.hp : 1);
+    var hp = m.hp * (info ? info.hp : 1) * (elite ? 1.9 : 1) * (F.BAL ? F.BAL.hp : 1) * (this.mercy ? 0.86 : 1);
     var e = {
       uid: this.uid++, kind: kind, elite: !!elite,
       hp: hp, maxHp: hp, x: 408 + this.rng() * 40,
@@ -554,7 +555,7 @@
       }
       e.x -= sp * dt;
       if (e.x <= F.STAGE.gateX) {
-        var dmg = Math.ceil((e.boss ? 32 : e.dmg) * F.waveInfo(this.wave).dmg);
+        var dmg = Math.ceil((e.boss ? (this.mercy ? 26 : 32) : e.dmg) * F.waveInfo(this.wave).dmg);
         this.enemies.splice(i, 1);
         if (e.boss) this.boss = null;
         this.stats.leaked++;
