@@ -13,7 +13,7 @@ ASSETS = [
     'hero_shadow', 'hero_angel', 'hero_dragon', 'hero_abyss',
     'hero_abyss_cyan', 'hero_abyss_gold',
     'mon_goblin', 'mon_skeleton', 'mon_wraith', 'mon_golem', 'mon_boss',
-    'prop_gate', 'icon_soul', 'icon_rune', 'title_art',
+    'prop_gate', 'icon_soul', 'icon_rune', 'title_art', 'tex_floor', 'tex_road',
 ]
 
 JS_ORDER = ['data.js', 'engine.js', 'audio.js', 'render.js', 'ui.js']

@@ -158,6 +158,19 @@
     road.addColorStop(0.5, 'rgba(90,80,120,.10)');
     road.addColorStop(1, 'rgba(40,34,60,.05)');
     x.fillStyle = road; x.fillRect(0, 140, W, 74);
+    var rtex = this.img('tex_road');
+    if (rtex) {
+      x.globalAlpha = 0.9;
+      for (var tx = -14; tx < W + 20; tx += 128) {
+        x.drawImage(rtex, 0, 44, 256, 168, tx, 140, 128, 74);
+      }
+      x.globalAlpha = 1;
+      var rt = x.createLinearGradient(0, 140, 0, 212);
+      rt.addColorStop(0, 'rgba(18,12,30,.72)');
+      rt.addColorStop(0.5, 'rgba(30,22,52,.58)');
+      rt.addColorStop(1, 'rgba(10,8,18,.8)');
+      x.fillStyle = rt; x.fillRect(0, 138, W, 76);
+    }
     x.strokeStyle = 'rgba(0,0,0,.4)'; x.lineWidth = 1;
     for (var ry = 156; ry < 206; ry += 15) {
       x.beginPath(); x.moveTo(0, ry + 3); x.lineTo(W, ry - 3); x.stroke();
@@ -215,6 +228,22 @@
     fg.addColorStop(0.45, '#120e1b');
     fg.addColorStop(1, '#090710');
     x.fillStyle = fg; x.fillRect(0, 204, W, H - 204);
+
+    var ftex = this.img('tex_floor');
+    if (ftex) {
+      x.globalAlpha = 0.85;
+      for (var fy2 = 206; fy2 < H; fy2 += 116) {
+        for (var fx3 = -20; fx3 < W + 10; fx3 += 116) {
+          x.drawImage(ftex, fx3, fy2, 116, 116);
+        }
+      }
+      x.globalAlpha = 1;
+      var ft = x.createLinearGradient(0, 206, 0, H);
+      ft.addColorStop(0, 'rgba(22,14,38,.78)');
+      ft.addColorStop(0.4, 'rgba(18,12,30,.7)');
+      ft.addColorStop(1, 'rgba(8,6,14,.86)');
+      x.fillStyle = ft; x.fillRect(0, 204, W, H - 204);
+    }
 
     x.save();
     x.strokeStyle = 'rgba(110,98,150,.13)';

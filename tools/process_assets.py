@@ -14,7 +14,7 @@ TARGETS = {
     'hero_angel': 160, 'hero_dragon': 160, 'hero_abyss': 175,
     'mon_goblin': 120, 'mon_skeleton': 140, 'mon_wraith': 135,
     'mon_golem': 175, 'mon_boss': 230, 'prop_gate': 260,
-    'icon_soul': 96, 'icon_rune': 96,
+    'icon_soul': 96, 'icon_rune': 96, 'tex_floor': 256, 'tex_road': 256,
 }
 
 
