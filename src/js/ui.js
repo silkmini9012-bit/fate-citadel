@@ -777,7 +777,7 @@
         var pool = ['apprentice', 'shield', 'flame', 'frost', 'storm', 'shadow', 'angel', 'dragon'];
         G.board = new Array(12).fill(null);
         for (var bi = 0; bi < 12; bi++) {
-          G.addUnit(pool[bi % pool.length], 3);
+          G.addUnit(pool[bi % pool.length], q.indexOf('boost=2') >= 0 ? 5 : 3);
         }
         G.gate = 100;
       }
