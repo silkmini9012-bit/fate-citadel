@@ -49,7 +49,7 @@
     skeleton: { id: 'skeleton', name: '해골 기사',   art: 'mon_skeleton', hp: 140,  spd: 48, dmg: 6,  size: 64, souls: 3, flip: true,  armor: 1 },
     wraith:   { id: 'wraith',   name: '망령',       art: 'mon_wraith',   hp: 100,  spd: 72, dmg: 4,  size: 52, souls: 3, flip: true,  armor: 1, noSlow: true, siege: { range: 386, every: 3.4, dmg: 2, move: true } },
     golem:    { id: 'golem',    name: '어둠의 골렘', art: 'mon_golem',    hp: 380,  spd: 30, dmg: 12, size: 78, souls: 6, flip: false, armor: 0.72 },
-    boss:     { id: 'boss',     name: '심연의 마왕', art: 'mon_boss',     hp: 1000, spd: 26, dmg: 20, size: 132, souls: 30, flip: false, armor: 0.88, boss: true }
+    boss:     { id: 'boss',     name: '심연의 마왕', art: 'mon_boss',     hp: 950, spd: 26, dmg: 20, size: 132, souls: 30, flip: false, armor: 0.88, boss: true }
   };
 
   var RECIPES = [
@@ -77,7 +77,7 @@
   ];
 
   // wave: 1..15, then endless
-  var HPM =    [1.00, 1.35, 1.80, 2.40, 3.30, 4.70, 6.00, 7.20, 8.10, 8.60, 9.60, 10.30, 10.90, 11.30, 11.60];
+  var HPM =    [1.00, 1.35, 1.80, 2.40, 3.30, 4.70, 6.00, 7.20, 8.10, 8.20, 9.20, 10.30, 10.90, 11.30, 11.60];
   var COUNT =  [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21];
   var DMGM =   [0.50, 0.55, 0.60, 0.65, 0.80, 0.85, 0.90, 1.00, 1.05, 1.20, 1.25, 1.30, 1.40, 1.50, 1.70];
 

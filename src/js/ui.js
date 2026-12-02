@@ -387,6 +387,11 @@
         case 'victory':
           showVictory(e);
           break;
+        case 'lastStand':
+          banner('성채가 버틴다', '마지막 가호 · 성문 20 · 마석 +3');
+          sfx('myth');
+          vibrate([20, 40, 20]);
+          break;
       }
     }
   }

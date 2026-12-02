@@ -62,6 +62,7 @@
     this.rewarded = {};
     this.stats = { summons: 0, merges: 0, mythics: 0, best: 0, dmg: 0, leaked: 0 };
     this.tutorial = false;
+    this.lastStand = false;
     this.paused = false;
     this.events.length = 0;
   };
@@ -546,21 +547,19 @@
         if (e.siegeT <= 0) {
           e.siegeT = mdef.siege.every;
           var sd = Math.ceil(mdef.siege.dmg * F.waveInfo(this.wave).dmg);
-          this.gate -= sd;
           this.emit({ t: 'siegeHit', x: e.x, y: e.y, amount: sd });
-          if (this.gate <= 0) { this.gate = 0; this.gameOver(); return; }
+          if (!this.damageGate(sd)) return;
         }
         if (!mdef.siege.move) continue;
       }
       e.x -= sp * dt;
       if (e.x <= F.STAGE.gateX) {
         var dmg = Math.ceil((e.boss ? 32 : e.dmg) * F.waveInfo(this.wave).dmg);
-        this.gate -= dmg;
         this.enemies.splice(i, 1);
         if (e.boss) this.boss = null;
         this.stats.leaked++;
         this.emit({ t: 'leak', x: F.STAGE.gateX, y: e.y, amount: dmg, boss: e.boss });
-        if (this.gate <= 0) { this.gate = 0; this.gameOver(); return; }
+        if (!this.damageGate(dmg)) return;
       }
     }
 
@@ -612,6 +611,23 @@
       this.waveActive = false;
       this.pendingWave = this.wave + 1;
     }
+  };
+
+  Game.prototype.damageGate = function (amount) {
+    this.gate -= amount;
+    if (this.gate <= 0) {
+      if (!this.lastStand) {
+        this.lastStand = true;
+        this.gate = 20;
+        this.runes += 3;
+        this.emit({ t: 'lastStand', gate: this.gate });
+        return true;
+      }
+      this.gate = 0;
+      this.gameOver();
+      return false;
+    }
+    return true;
   };
 
   Game.prototype.gameOver = function () {
