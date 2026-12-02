@@ -26,14 +26,14 @@ img{display:block}
 /* ---------- HUD ---------- */
 #hud{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:5px 8px;
   background:linear-gradient(#171226,#0a0812);border-bottom:1px solid #2a2138;z-index:6}
-#stageTag{font-size:11px;letter-spacing:.4px;color:#ded4f5;background:#221a3a;border:1px solid #453463;
+#stageTag{font-size:11.5px;letter-spacing:.4px;color:#ded4f5;background:#221a3a;border:1px solid #453463;
   border-radius:5px;padding:3px 6px;line-height:1;white-space:nowrap}
 #gateWrap{flex:0 0 74px;display:flex;flex-direction:column;gap:2px}
-#gateNum{font-size:9px;color:#ff9aa8;line-height:1;text-align:right;letter-spacing:.3px}
+#gateNum{font-size:10px;color:#ff9aa8;line-height:1;text-align:right;letter-spacing:.3px}
 #gateBar{height:7px;background:#2a1218;border:1px solid #4a2029;border-radius:2px;overflow:hidden;position:relative}
 #gateFill{position:absolute;inset:0;width:100%;transform-origin:left;
   background:linear-gradient(90deg,#8d1f30,#ff4d6d 60%,#ff8b6b);box-shadow:0 0 8px rgba(255,80,110,.6);transition:width .18s}
-.res{display:flex;align-items:center;gap:3px;font-size:12px;letter-spacing:.3px;background:#141024;
+.res{display:flex;align-items:center;gap:3px;font-size:13px;letter-spacing:.3px;background:#141024;
   border:1px solid #2b2440;border-radius:6px;padding:3px 6px;min-width:0}
 .res img{width:15px;height:15px;object-fit:contain}
 #souls{color:#bff3ff;font-variant-numeric:tabular-nums}
@@ -68,7 +68,7 @@ img{display:block}
 
 #combo{position:absolute;right:10px;bottom:6px;top:auto;z-index:4;text-align:right;pointer-events:none;opacity:0;transition:opacity .2s}
 #combo.show{opacity:1}
-#combo .n{font-size:26px;line-height:1;color:#ffd479;text-shadow:0 0 10px rgba(255,180,60,.9),0 2px 0 #4a2a00}
+#combo .n{font-size:28px;line-height:1;color:#ffd479;text-shadow:0 0 10px rgba(255,180,60,.9),0 2px 0 #4a2a00}
 #combo .l{font-size:9px;letter-spacing:2px;color:#ffb066}
 
 #waveBanner{position:absolute;left:0;right:0;top:36%;z-index:5;text-align:center;pointer-events:none;opacity:0}
@@ -86,8 +86,8 @@ img{display:block}
 
 /* ---------- BOARD ---------- */
 #boardSec{flex:1 1 auto;min-height:150px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(#0b0812,#0a0710);border-top:1px solid #241b36;padding:4px 7px 0}
-#recipeBar{height:20px;display:flex;align-items:center;justify-content:space-between;gap:6px;
-  padding:0 4px;margin-bottom:3px;border-radius:4px;font-size:10px;color:#a99ccb;letter-spacing:.2px;overflow:hidden}
+#recipeBar{height:21px;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:0 4px;margin-bottom:3px;border-radius:4px;font-size:10.5px;color:#a99ccb;letter-spacing:.2px;overflow:hidden}
 #recipeBar.ready{background:linear-gradient(90deg,rgba(255,90,60,.24),rgba(255,180,60,.1));
   box-shadow:0 0 14px rgba(255,110,60,.45) inset;color:#ffd0a8;animation:recipePulse 1.1s infinite}
 #recipeBar .rl{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -110,7 +110,7 @@ img{display:block}
   background:radial-gradient(circle at 50% 82%,rgba(255,255,255,.07),transparent 60%)}
 .card .art{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);height:70%;
   max-height:64px;width:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8));image-rendering:auto;pointer-events:none}
-.card .nm{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:9.5px;color:#ddd3f0;
+.card .nm{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:10.5px;color:#ddd3f0;
   white-space:nowrap;overflow:hidden;letter-spacing:-.2px;pointer-events:none}
 .card .rk{position:absolute;top:2px;left:3px;font-size:8.5px;color:#ffd479;letter-spacing:-.5px;text-shadow:0 1px 2px #000;pointer-events:none}
 .card .rq{position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--rc,#888);box-shadow:0 0 6px var(--rc,#888);pointer-events:none}
@@ -192,7 +192,7 @@ img{display:block}
 .gt{position:relative;border-radius:10px;border:1px solid #3c3156;background:linear-gradient(170deg,#1d1533,#0e0a18);
   padding:8px 6px 7px;text-align:center;overflow:hidden}
 .gt:active{transform:scale(.97)}
-.gt .gn{font-size:11px;color:#e6dcff;margin-bottom:2px}
+.gt .gn{font-size:11.5px;color:#e6dcff;margin-bottom:2px}
 .gt .gp{font-size:19px;line-height:1.1;color:#ffd479;font-weight:700}
 .gt .gp small{font-size:9px;color:#9a8fbb}
 .gt .gd{font-size:8.5px;color:#9a8fbb;margin-top:3px;line-height:1.35;min-height:24px}

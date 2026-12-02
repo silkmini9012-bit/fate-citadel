@@ -351,6 +351,7 @@
           if (e.rank >= 3) setTimeout(function () { sfx('rank'); }, 120);
           vibrate(12);
           updateBoard();
+          if (G.stats.merges === 1) toast('합성 성공! 마석 +1 · 도박으로 더 높은 등급에 도전');
           break;
         case 'awaken':
           showCutIn({ tag: 'MYTHIC AWAKEN', name: e.name, sub: '세 영혼이 하나로 공명했다', hero: e.hero, myth: true });
