@@ -45,11 +45,11 @@
   ];
 
   var MONSTERS = {
-    goblin:   { id: 'goblin',   name: '고블린 약탈자', art: 'mon_goblin',   hp: 55,   spd: 32, dmg: 4,  size: 54, souls: 2, flip: true,  armor: 1 },
-    skeleton: { id: 'skeleton', name: '해골 기사',   art: 'mon_skeleton', hp: 82,   spd: 25, dmg: 6,  size: 64, souls: 3, flip: true,  armor: 1 },
-    wraith:   { id: 'wraith',   name: '망령',       art: 'mon_wraith',   hp: 63,   spd: 45, dmg: 4,  size: 52, souls: 3, flip: true,  armor: 1, noSlow: true, siege: { range: 206, every: 3.6, dmg: 2 } },
-    golem:    { id: 'golem',    name: '어둠의 골렘', art: 'mon_golem',    hp: 240,  spd: 17, dmg: 12, size: 78, souls: 6, flip: false, armor: 0.72 },
-    boss:     { id: 'boss',     name: '심연의 마왕', art: 'mon_boss',     hp: 1700, spd: 13, dmg: 20, size: 132, souls: 30, flip: false, armor: 0.88, boss: true }
+    goblin:   { id: 'goblin',   name: '고블린 약탈자', art: 'mon_goblin',   hp: 88,   spd: 58, dmg: 4,  size: 54, souls: 2, flip: true,  armor: 1 },
+    skeleton: { id: 'skeleton', name: '해골 기사',   art: 'mon_skeleton', hp: 140,  spd: 48, dmg: 6,  size: 64, souls: 3, flip: true,  armor: 1 },
+    wraith:   { id: 'wraith',   name: '망령',       art: 'mon_wraith',   hp: 100,  spd: 72, dmg: 4,  size: 52, souls: 3, flip: true,  armor: 1, noSlow: true, siege: { range: 386, every: 3.4, dmg: 2, move: true } },
+    golem:    { id: 'golem',    name: '어둠의 골렘', art: 'mon_golem',    hp: 380,  spd: 30, dmg: 12, size: 78, souls: 6, flip: false, armor: 0.72 },
+    boss:     { id: 'boss',     name: '심연의 마왕', art: 'mon_boss',     hp: 1500, spd: 26, dmg: 20, size: 132, souls: 30, flip: false, armor: 0.88, boss: true }
   };
 
   var RECIPES = [
@@ -68,7 +68,7 @@
     { id: 'forge',  name: '합성의 축복',   icon: '⊕', desc: '즉시 마석 +2, 이번 판 합성 마석 +1', kind: 'rune', v: 2 }
   ];
 
-  var BAL = { hp: 3.2, dmg: 1 };
+  var BAL = { hp: 1.0, dmg: 1 };
 
   var CHAPTERS = [
     { name: '잿빛 성채', en: 'ASHEN CITADEL', tint: '#7b6bff' },
@@ -101,7 +101,7 @@
   var STAGE = { w: 390, h: 360, gateX: 84, enemyY: 190, bossY: 198 };
   function slotPos(slot) {
     var row = Math.floor(slot / 4), col = slot % 4;
-    return { x: 104 + col * 74, y: 242 + row * 58 };
+    return { x: 104 + col * 74, y: 244 + row * 52 };
   }
   function rankPower(rank) { return 1 + 0.9 * (Math.max(1, rank) - 1); }
   function unitRarity(u) {

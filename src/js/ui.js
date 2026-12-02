@@ -23,7 +23,7 @@
   var tut = { active: false, step: 0, timers: [] };
   var lastBoardSig = '';
   var lastGate = -1, lastSouls = -1, lastRunes = -1, lastTag = '';
-  var jackpotTimer = null, toastTimer = null, bannerTimer = null;
+  var jackpotTimer = null, toastTimer = null, bannerTimer = null, hitstop = 0;
   var selectedSlot = -1;
 
   /* ---------------- asset loading ---------------- */
@@ -360,8 +360,12 @@
           toast('연속 처치 ' + e.n + '! 보상 획득');
           sfx('unlock');
           break;
+        case 'hit':
+          if (e.crit) { hitstop = Math.max(hitstop, 0.045); sfx('crit'); }
+          else if (Math.random() < 0.1) sfx('hit');
+          break;
         case 'kill':
-          if (Math.random() < 0.18) sfx('hit');
+          if (e.boss) hitstop = Math.max(hitstop, 0.16);
           break;
         case 'boss':
           sfx('boss');
@@ -651,6 +655,7 @@
     last = now;
     if (!isFinite(dt) || dt < 0) dt = 0.016;
     if (dt > 0.12) dt = 0.12;
+    if (hitstop > 0) { hitstop -= dt; dt *= 0.15; }
     if (running && !paused && G.phase !== 'over' && !document.hidden) {
       G.advance(dt);
       var evs = G.drain();

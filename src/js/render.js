@@ -264,8 +264,8 @@
     // ---- gate
     var gate = this.img('prop_gate');
     if (gate) {
-      var gh = 208, gw = gh * gate.width / gate.height;
-      var gx = -gw * 0.34, gy = 300 - gh;
+      var gh = 178, gw = gh * gate.width / gate.height;
+      var gx = -gw * 0.30, gy = 296 - gh;
       x.save();
       x.drawImage(gate, gx, gy, gw, gh);
       x.restore();
@@ -305,6 +305,7 @@
       var e = evs[i];
       switch (e.t) {
         case 'shot':
+          if (Math.random() < 0.6) this.burst(e.x, e.y, 2, '#ffe0a8', 40, 0.18, 0, 1.6);
           this.projs.push({ x1: e.x, y1: e.y, x2: e.tx, y2: e.ty, t: 0, dur: e.style === 'bash' || e.style === 'slash' ? 0.07 : 0.16, style: e.style, crit: e.crit });
           break;
         case 'slash':
@@ -340,14 +341,19 @@
           this.burst(e.x, e.y, 14, '#ffe9a0', 130, 0.6, 50, 2.4);
           this.shake = Math.max(this.shake, 4);
           break;
-        case 'hit':
+        case 'hit': {
+          if (this.nums.length > 26) this.nums.splice(0, 6);
+          var amt = Math.max(1, Math.round(e.amount));
           if (e.crit) {
-            this.nums.push({ x: e.x + rnd(-6, 6), y: e.y, vy: -46, life: 0.9, max: 0.9, text: 'CRIT ' + Math.round(e.amount), color: '#ffd479', size: 12 });
+            this.nums.push({ x: e.x + rnd(-6, 6), y: e.y, vy: -52, life: 0.9, max: 0.9, text: 'CRIT ' + amt, color: '#ffd479', size: 13 });
+          } else if (amt >= 18) {
+            this.nums.push({ x: e.x + rnd(-8, 8), y: e.y, vy: -38, life: 0.62, max: 0.62, text: String(amt), color: '#ffe9d0', size: 10 });
           }
           break;
+        }
         case 'kill':
           this.burst(e.x, e.y - 14, e.boss ? 40 : 10, e.boss ? '#ff9a3c' : '#9fd4ff', e.boss ? 240 : 110, 0.6, 60, 2.2);
-          this.nums.push({ x: e.x, y: e.y - 30, vy: -30, life: 0.7, max: 0.7, text: '+' + e.souls, color: '#8fe6ff', size: 10 });
+          this.nums.push({ x: e.x, y: e.y - 30, vy: -30, life: 0.7, max: 0.7, text: '+' + e.souls, color: '#8fe6ff', size: 11 });
           if (e.boss) { this.shake = 10; this.flash = 0.3; this.flashColor = '#ff9a3c'; }
           break;
         case 'leak':
@@ -399,7 +405,8 @@
     var p = F.slotPos(u.slot);
     var row = Math.floor(u.slot / 4);
     var myth = h.rarity >= 4;
-    var baseH = myth ? 82 : (u.rank >= 3 ? 68 : 60);
+    var depth = row === 0 ? 0.82 : (row === 1 ? 0.91 : 1.0);
+    var baseH = (myth ? 82 : (u.rank >= 3 ? 68 : 60)) * depth;
     var bob = Math.sin(t * 2.2 + u.slot * 1.3) * 1.3;
     var lunge = u.atkAnim > 0 ? Math.sin((1 - u.atkAnim / 0.24) * Math.PI) * 7 : 0;
     var x = p.x + lunge, y = p.y + bob;
@@ -408,7 +415,16 @@
     if (h.tint === 'gold') imgName = 'hero_abyss_gold';
     var im = this.img(imgName) || this.img(h.art);
 
-    this.drawShadow(ctx, p.x, p.y + 2, myth ? 26 : 18, 0.5);
+    this.drawShadow(ctx, p.x, p.y + 2, (myth ? 26 : 20) * depth, 0.55);
+    var rq = F.RARITY[F.unitRarity(u)];
+    ctx.save();
+    ctx.strokeStyle = rq.color;
+    ctx.globalAlpha = 0.34 + (u.atkAnim > 0 ? 0.3 : 0);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 1, 21 * depth, 6.5 * depth, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
 
     // aura for high rank
     if (myth || u.rank >= 4) {
@@ -427,7 +443,7 @@
       ctx.save();
       ctx.translate(x, y);
       if (h.flip) ctx.scale(-1, 1);
-      var sc = 1 + (u.atkAnim > 0 ? 0.06 : 0);
+      var sc = 1 + (u.atkAnim > 0 ? 0.13 : 0);
       ctx.drawImage(im, -ww / 2, -hh, ww, hh * sc);
       ctx.restore();
     }

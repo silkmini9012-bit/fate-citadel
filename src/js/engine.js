@@ -360,8 +360,9 @@
     if (!isFinite(dmg) || dmg < 0) dmg = 0;
     e.hp -= dmg;
     e.hitT = 0.12;
+    if (!e.boss && !(F.MONSTERS[e.kind] || {}).siege) e.x = Math.min(430, e.x + (crit ? 5 : 1.6));
     this.stats.dmg += dmg;
-    if (crit) this.emit({ t: 'hit', x: e.x, y: e.y - e.size * 0.7, amount: dmg, crit: true });
+    this.emit({ t: 'hit', x: e.x, y: e.y - e.size * 0.72, amount: dmg, crit: crit });
     if (e.hp <= 0) this.kill(e);
     return dmg;
   };
@@ -487,11 +488,15 @@
     if (this.spawnQueue.length) {
       this.spawnT -= dt;
       if (this.spawnT <= 0) {
-        var item = this.spawnQueue.shift();
-        var info = item.info || F.waveInfo(this.wave);
-        this.spawnEnemy(item.kind, item.elite, info);
-        var baseGap = clamp(1.45 - this.wave * 0.035, 0.72, 1.45);
-        this.spawnT = baseGap * (0.75 + this.rng() * 0.5);
+        var pack = 2 + (this.wave >= 4 ? 1 : 0) + (this.wave >= 10 ? 1 : 0);
+        var firstInfo = this.spawnQueue[0].info || F.waveInfo(this.wave);
+        for (var p = 0; p < pack && this.spawnQueue.length; p++) {
+          var item = this.spawnQueue.shift();
+          this.spawnEnemy(item.kind, item.elite, item.info || F.waveInfo(this.wave));
+        }
+        var baseGap = clamp(2.5 - this.wave * 0.06, 1.25, 2.5);
+        this.spawnT = baseGap * (0.82 + this.rng() * 0.4);
+        void firstInfo;
       }
     } else if (this.bossPending) {
       this.bossIntro += dt;
@@ -539,11 +544,11 @@
           this.emit({ t: 'siegeHit', x: e.x, y: e.y, amount: sd });
           if (this.gate <= 0) { this.gate = 0; this.gameOver(); return; }
         }
-        continue;
+        if (!mdef.siege.move) continue;
       }
       e.x -= sp * dt;
       if (e.x <= F.STAGE.gateX) {
-        var dmg = Math.ceil(e.dmg * F.waveInfo(this.wave).dmg);
+        var dmg = Math.ceil((e.boss ? 40 : e.dmg) * F.waveInfo(this.wave).dmg);
         this.gate -= dmg;
         this.enemies.splice(i, 1);
         if (e.boss) this.boss = null;
