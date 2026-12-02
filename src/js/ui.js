@@ -304,6 +304,7 @@
     sfx(mode === 'awaken' ? 'myth' : 'jackpot');
     vibrate(mode === 'awaken' ? [30, 40, 60] : 30);
     clearTimeout(jackpotTimer);
+    if (global.CUT_HOLD) { jackpotTimer = null; return; }
     var dur = mode === 'awaken' ? 2600 : (mode === 'myth' ? 1900 : 1500);
     jackpotTimer = setTimeout(function () { jp.classList.remove('show'); }, dur);
   }
@@ -1030,6 +1031,14 @@
       var ms = /[?&]spin=(\d+(?:\.\d+)?)/.exec(q);
       if (ms) global.SPIN_DUR = Math.max(0.3, Math.min(20, parseFloat(ms[1])));
       if (q.indexOf('holdspin=1') >= 0) global.SPIN_HOLD = true;
+      if (q.indexOf('freeze=1') >= 0) { global.CUT_HOLD = true; global.SPIN_HOLD = true; }
+      if (q.indexOf('cutin=legend') >= 0) {
+        setTimeout(function () {
+          paused = true;
+          G.autoSummon = false;
+          showCutIn({ mode: 'legend', tag: 'LEGENDARY', name: '용사냥꾼', sub: '전설 소환!', hero: 'dragon' });
+        }, 1200);
+      }
       if (q.indexOf('cutin=myth') >= 0) {
         setTimeout(function () {
           paused = true;
@@ -1046,7 +1055,7 @@
           bw0.classList.remove('show', 'hold');
           void bw0.offsetWidth;
           bw0.classList.add('show');
-          if (q.indexOf('hold=1') >= 0) bw0.classList.add('hold');
+          if (q.indexOf('hold=1') >= 0 || q.indexOf('freeze=1') >= 0) bw0.classList.add('hold');
         }, 2000);
       }
       if (q.indexOf('boost=') >= 0) {
