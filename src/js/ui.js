@@ -273,7 +273,15 @@
     sfx('unlock');
   }
 
+  function hideTransient() {
+    $('jackpot').classList.remove('show');
+    $('gambleSheet').classList.remove('show');
+    $('cardSheet').classList.remove('show');
+    paused = false;
+  }
+
   function showVictory(e) {
+    hideTransient();
     save.best = Math.max(save.best || 0, 15);
     persist();
     setText($('vicKills'), e.kills);
@@ -285,6 +293,7 @@
   }
 
   function showGameOver() {
+    hideTransient();
     save.runs = (save.runs || 0) + 1;
     var reached = G.wave;
     if (reached > (save.best || 0)) { save.best = reached; }
@@ -512,6 +521,7 @@
     if (tut.active && tut.step !== 3) return;
     renderGamble();
     $('gambleSheet').classList.add('show');
+    paused = true;
     sfx('click');
   }
 
@@ -580,12 +590,14 @@
     setText($('csDps'), Math.round(F.unitAtk(u) * (1 + G.bless.atk) / cd));
     setText($('csSell'), '정화 +' + (8 + u.rank * 4) + ' 소울');
     $('cardSheet').classList.add('show');
+    paused = true;
     updateBoard(true);
     sfx('click');
   }
 
   function closeCard() {
     $('cardSheet').classList.remove('show');
+    paused = $('pause').classList.contains('show');
     selectedSlot = -1;
     updateBoard(true);
   }
@@ -674,7 +686,7 @@
     $('btnSummon').onclick = doSummon;
     $('btnMerge').onclick = doMerge;
     $('btnGamble').onclick = openGamble;
-    $('gambleClose').onclick = function () { $('gambleSheet').classList.remove('show'); sfx('click'); };
+    $('gambleClose').onclick = function () { $('gambleSheet').classList.remove('show'); paused = $('pause').classList.contains('show'); sfx('click'); };
     $('gambleSheet').addEventListener('click', function (e) { if (e.target === this) this.classList.remove('show'); });
     $('board').addEventListener('click', function (e) {
       var cell = e.target.closest ? e.target.closest('.card') : null;
@@ -750,6 +762,14 @@
       G.autoSummon = true; G.autoMerge = true;
       G.startWave(w);
       G.phase = 'play';
+      if (q.indexOf('boost=1') >= 0) {
+        var pool = ['apprentice', 'shield', 'flame', 'frost', 'storm', 'shadow', 'angel', 'dragon'];
+        G.board = new Array(12).fill(null);
+        for (var bi = 0; bi < 12; bi++) {
+          G.addUnit(pool[bi % pool.length], 3);
+        }
+        G.gate = 100;
+      }
       setTimeout(function () {
         if (w >= 5) { G.spawnEnemy('boss', false, F.waveInfo(w)); }
       }, 1200);
