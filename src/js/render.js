@@ -799,8 +799,15 @@
     ctx.font = '700 10px "Galmuri11",sans-serif';
     ctx.textAlign = 'center';
     var warn = this.game.gate <= 20;
-    ctx.fillStyle = warn ? 'rgba(255,120,140,' + (0.65 + 0.35 * Math.sin(t * 8)).toFixed(3) + ')' : 'rgba(255,224,168,' + (0.6 + 0.4 * Math.sin(t * 8)).toFixed(3) + ')';
-    ctx.fillText(warn ? '⚠ 탭 · 성문 피해' : '탭!', x, y - 38);
+    var label = warn ? '⚠ 탭 · 성문 피해' : '탭!';
+    var tw = ctx.measureText(label).width;
+    ctx.fillStyle = 'rgba(8,4,14,.78)';
+    ctx.fillRect(x - tw / 2 - 4, y - 47, tw + 8, 14);
+    ctx.strokeStyle = warn ? 'rgba(255,90,120,.7)' : 'rgba(255,210,120,.55)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x - tw / 2 - 4, y - 47, tw + 8, 14);
+    ctx.fillStyle = warn ? 'rgba(255,140,160,' + (0.7 + 0.3 * Math.sin(t * 8)).toFixed(3) + ')' : 'rgba(255,224,168,' + (0.65 + 0.35 * Math.sin(t * 8)).toFixed(3) + ')';
+    ctx.fillText(label, x, y - 37);
     ctx.textAlign = 'left';
   };
 

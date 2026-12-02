@@ -87,11 +87,13 @@
 
 | | |
 |---|---|
-| ![title](screenshots/01-title.png) | ![battle](screenshots/04-battle.png) |
-| 타이틀 — 키아트와 시작 버튼 | 전장 — 성문, 성벽 길, 12기 대형, 보스 |
-| ![tutorial](screenshots/02-tutorial.png) | ![gamble](screenshots/05-gamble.png) |
-| 3스텝 튜토리얼 — 소환 콜아웃 | 운명의 도박 — 3단계 확률 |
-| ![board](screenshots/06-board-max.png) | ![victory](screenshots/08-victory.png) |
-| 5랭크 MAX 보드와 각성 배너 | 15웨이브 성채 방어 성공 |
+| ![title](screenshots/v15-title.png) | ![battle](screenshots/v15-battle.png) |
+| v1.5 타이틀 | 전장 — 3랭크 보드·시너지 뱃지·보스 HP |
+| ![roulette](screenshots/v15-roulette.png) | ![reveal](screenshots/v15-roulette-reveal.png) |
+| 운명의 룰렛 — 감속 회전 | 공개 — 전설 스탬프 |
+| ![awaken](screenshots/v15-awaken.png) | ![boss](screenshots/v15-boss-warning.png) |
+| 신화 강림 2.6초 컷인 | ⚠ BOSS WARNING 배너 |
+| ![chest](screenshots/v15-cursed-chest.png) | ![deal](screenshots/v15-abyss-deal.png) |
+| 저주받은 보물상자 — 4초 탭 | 심연의 거래 — 성문 35 이하 |
 
-전체 스크린샷: `screenshots/` (실제 390×844 브라우저에서 캡처)
+전체 스크린샷: `screenshots/` (v1.0 01~10, v1.5 v15-*, 실제 390×844 브라우저에서 캡처)
