@@ -792,6 +792,9 @@
       setTimeout(function () {
         if (w >= 5) { G.spawnEnemy('boss', false, F.waveInfo(w)); }
       }, 1200);
+      if (q.indexOf('win=1') >= 0) {
+        setTimeout(function () { showVictory({ kills: 418, summons: 176, mythics: 3 }); }, 1500);
+      }
       return true;
     } catch (e) { return false; }
   }
