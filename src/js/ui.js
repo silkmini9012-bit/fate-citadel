@@ -697,6 +697,7 @@
     }
     R.render(dt, now / 1000);
     syncHud(false);
+    updateBoard(false);
   }
 
   function bind() {
