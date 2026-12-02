@@ -96,7 +96,7 @@ img{display:block}
 @keyframes recipePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
 
 #board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:5px;
-  flex:1 1 auto;min-height:0;max-height:330px;padding-bottom:5px}
+  flex:1 1 auto;min-height:0;max-height:268px;padding-bottom:5px}
 .card{position:relative;border-radius:9px;background:linear-gradient(160deg,#1a1329,#0b0813 70%);
   border:1px solid #2c2440;overflow:hidden;transition:transform .12s, box-shadow .2s}
 .card.empty{background:radial-gradient(circle at 50% 45%,rgba(90,70,140,.16),rgba(10,8,18,.5) 70%);
@@ -125,7 +125,7 @@ img{display:block}
 #actions{flex:0 0 auto;display:grid;grid-template-columns:1.08fr 1fr 1fr;gap:7px;
   padding:6px 9px calc(6px + env(safe-area-inset-bottom));background:linear-gradient(#0d0916,#07050c);
   border-top:1px solid #241b36;z-index:6}
-.act{position:relative;height:clamp(60px,8.4vh,76px);border-radius:13px;display:flex;flex-direction:column;
+.act{position:relative;height:clamp(62px,9.4vh,86px);border-radius:13px;display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:2px;border:1px solid #3a2f52;
   background:linear-gradient(160deg,#1c1530,#100c1d);overflow:hidden;transition:transform .1s}
 .act:active{transform:scale(.965)}

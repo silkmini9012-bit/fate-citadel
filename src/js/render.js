@@ -85,8 +85,8 @@
     var sky = x.createLinearGradient(0, 0, 0, 215);
     sky.addColorStop(0, '#05040b');
     sky.addColorStop(0.4, '#0f0b1c');
-    sky.addColorStop(0.75, '#1d1330');
-    sky.addColorStop(1, '#2a1838');
+    sky.addColorStop(0.75, '#241838');
+    sky.addColorStop(1, '#33203f');
     x.fillStyle = sky; x.fillRect(0, 0, W, 215);
 
     for (var i = 0; i < 54; i++) {
@@ -139,8 +139,8 @@
     // ---- rampart walkway
     var wallTop = 126, wallFoot = 212;
     var wg = x.createLinearGradient(0, wallTop, 0, wallFoot);
-    wg.addColorStop(0, '#3d3550');
-    wg.addColorStop(0.3, '#332b45');
+    wg.addColorStop(0, '#4a4160');
+    wg.addColorStop(0.3, '#3d3453');
     wg.addColorStop(0.72, '#241e33');
     wg.addColorStop(1, '#1a1524');
     x.fillStyle = wg;
@@ -264,8 +264,8 @@
     // ---- gate
     var gate = this.img('prop_gate');
     if (gate) {
-      var gh = 178, gw = gh * gate.width / gate.height;
-      var gx = -gw * 0.30, gy = 296 - gh;
+      var gh = 152, gw = gh * gate.width / gate.height;
+      var gx = -gw * 0.26, gy = 300 - gh;
       x.save();
       x.drawImage(gate, gx, gy, gw, gh);
       x.restore();
@@ -275,6 +275,7 @@
       x.fillStyle = glow; x.beginPath(); x.arc(gx + gw * 0.52, gy + gh * 0.5, 100, 0, Math.PI * 2); x.fill();
     }
 
+    // gate sparks when low (static hint)
     // ---- vignette
     var vg = x.createRadialGradient(W / 2, H * 0.46, 70, W / 2, H * 0.5, 330);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -345,9 +346,9 @@
           if (this.nums.length > 26) this.nums.splice(0, 6);
           var amt = Math.max(1, Math.round(e.amount));
           if (e.crit) {
-            this.nums.push({ x: e.x + rnd(-6, 6), y: e.y, vy: -52, life: 0.9, max: 0.9, text: 'CRIT ' + amt, color: '#ffd479', size: 13 });
+            this.nums.push({ x: e.x + rnd(-6, 6), y: e.y, vy: -95, life: 0.9, max: 0.9, text: 'CRIT ' + amt, color: '#ffd479', size: 19 });
           } else if (amt >= 18) {
-            this.nums.push({ x: e.x + rnd(-8, 8), y: e.y, vy: -38, life: 0.62, max: 0.62, text: String(amt), color: '#ffe9d0', size: 10 });
+            this.nums.push({ x: e.x + rnd(-8, 8), y: e.y, vy: -78, life: 0.62, max: 0.62, text: String(amt), color: '#ffe9d0', size: 13 });
           }
           break;
         }
@@ -623,7 +624,7 @@
       var n = this.nums[i];
       n.life -= dt;
       if (n.life <= 0) { this.nums.splice(i, 1); continue; }
-      n.y += n.vy * dt;
+      n.y += n.vy * dt; n.vy += 220 * dt * (n.g === false ? 0 : 1);
       var a = clamp(n.life / n.max, 0, 1);
       ctx.globalAlpha = a;
       ctx.font = '700 ' + n.size + 'px "Galmuri11","Malgun Gothic",sans-serif';

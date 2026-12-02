@@ -18,7 +18,7 @@ TARGETS = {
 }
 
 
-def key(path, target_h, crop_w=None):
+def key(path, target_h, crop_w=None, name=''):
     im = Image.open(path).convert('RGBA')
     if crop_w:
         cw = int(im.width * crop_w)
@@ -54,7 +54,7 @@ def key(path, target_h, crop_w=None):
     arr = np.asarray(pm).astype(np.float32)
     al = np.maximum(arr[..., 3:4] / 255.0, 1e-4)
     arr[..., :3] = np.clip(arr[..., :3] / al, 0, 255)
-    res = Image.fromarray(arr.astype(np.uint8), 'RGBA')
+    res = Image.fromarray(np.clip(arr * (1.10 if name.startswith('hero') else 1.02), 0, 255).astype(np.uint8), 'RGBA')
     return res
 
 
@@ -66,7 +66,7 @@ def main():
         if not os.path.exists(p):
             print('skip', name)
             continue
-        res = key(p, h, 0.58 if name == 'prop_gate' else None)
+        res = key(p, h, 0.58 if name == 'prop_gate' else None, name)
         dst = os.path.join(OUT, name + '.webp')
         res.save(dst, 'WEBP', quality=92, method=6)
         made.append((name, res.size, os.path.getsize(dst)))

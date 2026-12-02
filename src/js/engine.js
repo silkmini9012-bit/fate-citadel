@@ -485,7 +485,7 @@
   };
 
   Game.prototype.updateWave = function (dt) {
-    if (this.spawnQueue.length) {
+    if (this.spawnQueue.length && !this.bossPending) {
       this.spawnT -= dt;
       if (this.spawnT <= 0) {
         var pack = 2 + (this.wave >= 4 ? 1 : 0) + (this.wave >= 10 ? 1 : 0);
