@@ -71,3 +71,17 @@
 5. **최종 사인오프** — "YES, 조건부 완성". 75%·5.2분·무오류 기준 충족. 2회차 난이도 상승 고지 문구 제안.
 
 최종 조정은 모두 이 피드백을 측정으로 되먹인 결과다(첫 캠페인 보정 0.86, 마지막 가호, 웨이브 10~11 완화).
+
+
+## 화면
+
+| | |
+|---|---|
+| ![title](screenshots/01-title.png) | ![battle](screenshots/04-battle.png) |
+| 타이틀 — 키아트와 시작 버튼 | 전장 — 성문, 성벽 길, 12기 대형, 보스 |
+| ![tutorial](screenshots/02-tutorial.png) | ![gamble](screenshots/05-gamble.png) |
+| 3스텝 튜토리얼 — 소환 콜아웃 | 운명의 도박 — 3단계 확률 |
+| ![board](screenshots/06-board-max.png) | ![victory](screenshots/08-victory.png) |
+| 5랭크 MAX 보드와 각성 배너 | 15웨이브 성채 방어 성공 |
+
+전체 스크린샷: `screenshots/` (실제 390×844 브라우저에서 캡처)
