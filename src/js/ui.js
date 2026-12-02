@@ -370,6 +370,7 @@
     vibrate(r >= 3 ? [20, 30, 40] : 12);
     var hold = r >= 3 ? 240 : (r >= 2 ? 900 : 640);
     setTimeout(function () {
+      if (global.SPIN_HOLD) return;      // dev screenshot harness
       $('roulette').classList.remove('show', 'reveal');
       paused = $('pause').classList.contains('show');
       st.className = 'spinStamp';
@@ -1027,7 +1028,8 @@
         }, 900);
       }
       var ms = /[?&]spin=(\d+(?:\.\d+)?)/.exec(q);
-      if (ms) global.SPIN_DUR = Math.max(0.3, Math.min(9, parseFloat(ms[1])));
+      if (ms) global.SPIN_DUR = Math.max(0.3, Math.min(20, parseFloat(ms[1])));
+      if (q.indexOf('holdspin=1') >= 0) global.SPIN_HOLD = true;
       if (q.indexOf('cutin=myth') >= 0) {
         setTimeout(function () {
           paused = true;
