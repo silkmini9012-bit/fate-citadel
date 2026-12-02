@@ -25,7 +25,7 @@
   var lastGate = -1, lastSouls = -1, lastRunes = -1, lastTag = '';
   var jackpotTimer = null, toastTimer = null, bannerTimer = null, hitstop = 0;
   var selectedSlot = -1;
-  var cutInAt = 0, cutInMode = 'legend';
+  var cutInAt = 0, cutInMode = 'legend', awakenCount = 0;
   var gambling = false;
   var sp = { on: false, t: 0, dur: 0.8, from: 0, to: 0, result: 0, hero: '', tickAcc: 0 };
   var lastSynSig = '', lastComboMark = 0, gateWarnT = 0, lastTension = -1;
@@ -296,16 +296,22 @@
     var img = $('jpImg');
     if (src) { img.src = src; img.style.display = ''; } else { img.style.display = 'none'; }
     // restart the CSS sequence from the first frame
+    var extra = '';
+    if (mode === 'awaken') {
+      awakenCount++;
+      // 첫 강림 2.6초, 두 번째 1.2초, 세 번째부터 0.75초 (반복 피로 방지)
+      extra = awakenCount === 2 ? ' s2' : awakenCount >= 3 ? ' s3' : '';
+    }
     jp.className = 'ov';
     void jp.offsetWidth;
-    jp.className = 'ov show ' + mode;
+    jp.className = 'ov show ' + mode + extra;
     cutInAt = (global.performance && performance.now) ? performance.now() : Date.now();
     cutInMode = mode;
     sfx(mode === 'awaken' ? 'myth' : 'jackpot');
     vibrate(mode === 'awaken' ? [30, 40, 60] : 30);
     clearTimeout(jackpotTimer);
     if (global.CUT_HOLD) { jackpotTimer = null; return; }
-    var dur = mode === 'awaken' ? 2600 : (mode === 'myth' ? 1900 : 1500);
+    var dur = mode === 'awaken' ? (awakenCount === 1 ? 2600 : awakenCount === 2 ? 1200 : 750) : (mode === 'myth' ? 1900 : 1500);
     jackpotTimer = setTimeout(function () { jp.classList.remove('show'); }, dur);
   }
 
@@ -544,7 +550,7 @@
           })();
           break;
         case 'chestSpawn':
-          toast('저주받은 보물상자 · 탭하여 열어라 (50% 저주)');
+          toast('저주받은 보물상자 · 50% 확률로 성문 피해 · 탭하여 열기');
           sfx('unlock');
           break;
         case 'chestGone':
@@ -836,6 +842,7 @@
     lastBoardSig = '';
     lastSynSig = '';
     lastComboMark = 0;
+    awakenCount = 0;
     sp.on = false;
     gambling = false;
     $('roulette').classList.remove('show', 'reveal');

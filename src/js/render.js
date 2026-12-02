@@ -798,8 +798,9 @@
     ctx.fillRect(x - bw / 2, y - 33, bw * k, 3);
     ctx.font = '700 10px "Galmuri11",sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255,224,168,' + (0.6 + 0.4 * Math.sin(t * 8)).toFixed(3) + ')';
-    ctx.fillText('탭!', x, y - 38);
+    var warn = this.game.gate <= 20;
+    ctx.fillStyle = warn ? 'rgba(255,120,140,' + (0.65 + 0.35 * Math.sin(t * 8)).toFixed(3) + ')' : 'rgba(255,224,168,' + (0.6 + 0.4 * Math.sin(t * 8)).toFixed(3) + ')';
+    ctx.fillText(warn ? '⚠ 탭 · 성문 피해' : '탭!', x, y - 38);
     ctx.textAlign = 'left';
   };
 

@@ -746,6 +746,8 @@
       this.emit({ t: 'chestResult', boon: true, x: c.x, y: c.y, runes: 3, souls: 30 });
     } else {
       var hurt = Math.ceil(6 * (1 - this.syn('guard')));
+      if (this.gate <= 20) hurt = Math.max(1, Math.ceil(hurt * 0.5));   // 성문 20 이하: 6→3
+      if (this.gate <= 10 && !this.lastStand) hurt = Math.min(hurt, Math.max(1, this.gate - 1)); // 마지막 가호 보호
       this.emit({ t: 'chestResult', boon: false, x: c.x, y: c.y, amount: hurt });
       if (!this.damageGate(hurt)) return { ok: true, boon: false };
     }
