@@ -730,6 +730,25 @@
   }
 
   /* ---------------- boot ---------------- */
+  function devBoot() {
+    try {
+      var q = global.location.search || '';
+      if (q.indexOf('dev=1') < 0) return false;
+      save.tutDone = true; save.auto = true;
+      startRun();
+      var m = /[?&]w=(\d+)/.exec(q);
+      var w = m ? Math.max(1, Math.min(60, parseInt(m[1], 10))) : 1;
+      G.souls = 900; G.runes = 60;
+      G.autoSummon = true; G.autoMerge = true;
+      G.startWave(w);
+      G.phase = 'play';
+      setTimeout(function () {
+        if (w >= 5) { G.spawnEnemy('boss', false, F.waveInfo(w)); }
+      }, 1200);
+      return true;
+    } catch (e) { return false; }
+  }
+
   function boot() {
     loadAssets(function () {
       global.ASSETS = ASSETS;
@@ -748,7 +767,7 @@
       var sc = document.querySelectorAll('.sico'); for (var i = 0; i < sc.length; i++) sc[i].src = (global.ASSET_SRC || {}).icon_soul || '';
       var rc = document.querySelectorAll('.rico'); for (var j = 0; j < rc.length; j++) rc[j].src = (global.ASSET_SRC || {}).icon_rune || '';
       syncSoundButtons();
-      showTitle();
+      if (!devBoot()) showTitle();
       last = performance.now();
       requestAnimationFrame(frame);
     });

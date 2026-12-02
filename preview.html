@@ -12,9 +12,10 @@
 </style>
 </head>
 <body>
-<div id="wrap"><iframe id="f" src="./index.html?preview=1"></iframe></div>
+<div id="wrap"><iframe id="f"></iframe></div>
 <div id="tag">390 × 844 · PHONE PREVIEW</div>
 <script>
+  document.getElementById('f').src = './index.html' + (location.search || '');
   function fit(){
     var s = Math.min(1, (innerHeight - 24) / 844, (innerWidth - 24) / 390);
     var w = document.getElementById('wrap');
