@@ -393,9 +393,9 @@
           if (this.nums.length > 26) this.nums.splice(0, 6);
           var amt = Math.max(1, Math.round(e.amount));
           if (e.crit) {
-            this.nums.push({ x: e.x + rnd(-6, 6), y: e.y, vy: -95, life: 0.9, max: 0.9, text: 'CRIT ' + amt, color: '#ffd479', size: 19 });
+            this.nums.push({ x: clamp(e.x + rnd(-6, 6), 24, W - 24), y: e.y, vy: -95, life: 0.9, max: 0.9, text: 'CRIT ' + amt, color: '#ffd479', size: 19 });
           } else if (amt >= 18) {
-            this.nums.push({ x: e.x + rnd(-8, 8), y: e.y, vy: -78, life: 0.62, max: 0.62, text: String(amt), color: '#ffe9d0', size: 13 });
+            this.nums.push({ x: clamp(e.x + rnd(-8, 8), 22, W - 22), y: e.y, vy: -78, life: 0.62, max: 0.62, text: String(amt), color: '#ffe9d0', size: 13 });
           }
           break;
         }
@@ -759,6 +759,29 @@
     // enemies sorted by y
     var list = this.game.enemies.slice().sort(function (a, b) { return a.y - b.y; });
     for (var e = 0; e < list.length; e++) this.drawEnemy(ctx, list[e], t);
+
+    // summoning pads for all 12 slots
+    for (var pi2 = 0; pi2 < 12; pi2++) {
+      var pp = F.slotPos(pi2);
+      var filled = !!this.game.board[pi2];
+      var rr = 20 - Math.floor(pi2 / 4) * 1.6;
+      ctx.save();
+      ctx.globalAlpha = filled ? 0.5 : 0.24;
+      var pg3 = ctx.createRadialGradient(pp.x, pp.y, 2, pp.x, pp.y, rr);
+      pg3.addColorStop(0, filled ? 'rgba(150,110,255,.30)' : 'rgba(90,70,150,.20)');
+      pg3.addColorStop(1, 'rgba(40,26,80,0)');
+      ctx.fillStyle = pg3;
+      ctx.beginPath(); ctx.ellipse(pp.x, pp.y, rr, rr * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = filled ? 'rgba(180,150,255,.45)' : 'rgba(120,95,190,.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(pp.x, pp.y, rr * 0.82, rr * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+      if (!filled) {
+        ctx.fillStyle = 'rgba(160,130,230,.35)';
+        ctx.fillRect(pp.x - 3, pp.y - 1, 6, 1);
+        ctx.fillRect(pp.x - 0.5, pp.y - 3.5, 1, 6);
+      }
+      ctx.restore();
+    }
 
     // heroes back-to-front
     var order = [];

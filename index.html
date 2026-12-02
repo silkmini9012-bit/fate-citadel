@@ -195,7 +195,7 @@ img{display:block}
 .gt .gn{font-size:11px;color:#e6dcff;margin-bottom:2px}
 .gt .gp{font-size:19px;line-height:1.1;color:#ffd479;font-weight:700}
 .gt .gp small{font-size:9px;color:#9a8fbb}
-.gt .gd{font-size:9px;color:#9a8fbb;margin-top:3px;line-height:1.35;min-height:24px}
+.gt .gd{font-size:8.5px;color:#9a8fbb;margin-top:3px;line-height:1.35;min-height:24px}
 .gt .gc{position:absolute;left:0;right:0;bottom:0;height:2px;background:#5a3f8a;opacity:.6}
 .gt.safe{border-color:#3f5f7a;background:linear-gradient(170deg,#12222e,#0a1218)}
 .gt.venture{border-color:#6b4f9a;background:linear-gradient(170deg,#221836,#0e0a18)}
@@ -603,7 +603,7 @@ img{display:block}
   var STAGE = { w: 390, h: 360, gateX: 84, enemyY: 190, bossY: 198 };
   function slotPos(slot) {
     var row = Math.floor(slot / 4), col = slot % 4;
-    return { x: 78 + col * 84, y: 246 + row * 53 };
+    return { x: 78 + col * 84, y: 238 + row * 50 };
   }
   function rankPower(rank) { return 1 + 0.9 * (Math.max(1, rank) - 1); }
   function unitRarity(u) {
@@ -1862,9 +1862,9 @@ img{display:block}
           if (this.nums.length > 26) this.nums.splice(0, 6);
           var amt = Math.max(1, Math.round(e.amount));
           if (e.crit) {
-            this.nums.push({ x: e.x + rnd(-6, 6), y: e.y, vy: -95, life: 0.9, max: 0.9, text: 'CRIT ' + amt, color: '#ffd479', size: 19 });
+            this.nums.push({ x: clamp(e.x + rnd(-6, 6), 24, W - 24), y: e.y, vy: -95, life: 0.9, max: 0.9, text: 'CRIT ' + amt, color: '#ffd479', size: 19 });
           } else if (amt >= 18) {
-            this.nums.push({ x: e.x + rnd(-8, 8), y: e.y, vy: -78, life: 0.62, max: 0.62, text: String(amt), color: '#ffe9d0', size: 13 });
+            this.nums.push({ x: clamp(e.x + rnd(-8, 8), 22, W - 22), y: e.y, vy: -78, life: 0.62, max: 0.62, text: String(amt), color: '#ffe9d0', size: 13 });
           }
           break;
         }
@@ -2228,6 +2228,29 @@ img{display:block}
     // enemies sorted by y
     var list = this.game.enemies.slice().sort(function (a, b) { return a.y - b.y; });
     for (var e = 0; e < list.length; e++) this.drawEnemy(ctx, list[e], t);
+
+    // summoning pads for all 12 slots
+    for (var pi2 = 0; pi2 < 12; pi2++) {
+      var pp = F.slotPos(pi2);
+      var filled = !!this.game.board[pi2];
+      var rr = 20 - Math.floor(pi2 / 4) * 1.6;
+      ctx.save();
+      ctx.globalAlpha = filled ? 0.5 : 0.24;
+      var pg3 = ctx.createRadialGradient(pp.x, pp.y, 2, pp.x, pp.y, rr);
+      pg3.addColorStop(0, filled ? 'rgba(150,110,255,.30)' : 'rgba(90,70,150,.20)');
+      pg3.addColorStop(1, 'rgba(40,26,80,0)');
+      ctx.fillStyle = pg3;
+      ctx.beginPath(); ctx.ellipse(pp.x, pp.y, rr, rr * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = filled ? 'rgba(180,150,255,.45)' : 'rgba(120,95,190,.28)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.ellipse(pp.x, pp.y, rr * 0.82, rr * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+      if (!filled) {
+        ctx.fillStyle = 'rgba(160,130,230,.35)';
+        ctx.fillRect(pp.x - 3, pp.y - 1, 6, 1);
+        ctx.fillRect(pp.x - 0.5, pp.y - 3.5, 1, 6);
+      }
+      ctx.restore();
+    }
 
     // heroes back-to-front
     var order = [];
@@ -2788,7 +2811,7 @@ img{display:block}
     row.innerHTML = '';
     tiers.forEach(function (t) {
       var cls = t.key;
-      var odds = t.key === 'safe' ? '영웅 60%<br>희귀 40%' : t.key === 'venture' ? '전설 25%<br>영웅 45%·희귀 30%' : '신화 8%<br>전설 30%·영웅 62%';
+      var odds = t.key === 'safe' ? '영웅 60%<br>희귀 40%' : t.key === 'venture' ? '전설 25%<br>영웅 45%<br>희귀 30%' : '신화 8%<br>전설 30%<br>영웅 62%';
       var b = document.createElement('button');
       b.className = 'gt ' + cls + (G.runes < t.cost ? ' no' : '');
       b.innerHTML = '<div class="gn">' + t.name + '</div>' +

@@ -520,7 +520,7 @@
     row.innerHTML = '';
     tiers.forEach(function (t) {
       var cls = t.key;
-      var odds = t.key === 'safe' ? '영웅 60%<br>희귀 40%' : t.key === 'venture' ? '전설 25%<br>영웅 45%·희귀 30%' : '신화 8%<br>전설 30%·영웅 62%';
+      var odds = t.key === 'safe' ? '영웅 60%<br>희귀 40%' : t.key === 'venture' ? '전설 25%<br>영웅 45%<br>희귀 30%' : '신화 8%<br>전설 30%<br>영웅 62%';
       var b = document.createElement('button');
       b.className = 'gt ' + cls + (G.runes < t.cost ? ' no' : '');
       b.innerHTML = '<div class="gn">' + t.name + '</div>' +
