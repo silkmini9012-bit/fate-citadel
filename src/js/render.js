@@ -39,6 +39,8 @@
     var rect = this.cv.getBoundingClientRect();
     var cw = rect.width || 390;
     var ch = rect.height || Math.round(cw * H / W);
+    if (!(cw > 20)) cw = 390;
+    if (!(ch > 20)) ch = Math.round(cw * H / W);
     var dpr = Math.min(3, window.devicePixelRatio || 1);
     this.dpr = dpr;
     this.cv.width = Math.round(cw * dpr);

@@ -48,7 +48,7 @@ img{display:block}
 #pauseBtn:active{background:#221a38}
 
 /* ---------- STAGE ---------- */
-#stage{position:relative;flex:1 1 auto;min-height:150px;overflow:hidden;background:#06040c}
+#stage{position:relative;flex:0 0 auto;width:100%;aspect-ratio:390/312;overflow:hidden;background:#06040c}
 #stage::after{content:'';position:absolute;inset:0;pointer-events:none;
   box-shadow:inset 0 0 40px 10px rgba(0,0,0,.65), inset 0 -14px 24px rgba(0,0,0,.5)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -83,7 +83,7 @@ img{display:block}
 }
 
 /* ---------- BOARD ---------- */
-#boardSec{flex:0 0 auto;background:linear-gradient(#0b0812,#0a0710);border-top:1px solid #241b36;padding:4px 7px 0}
+#boardSec{flex:1 1 auto;min-height:150px;display:flex;flex-direction:column;background:linear-gradient(#0b0812,#0a0710);border-top:1px solid #241b36;padding:4px 7px 0}
 #recipeBar{height:20px;display:flex;align-items:center;justify-content:space-between;gap:6px;
   padding:0 4px;margin-bottom:3px;border-radius:4px;font-size:10px;color:#a99ccb;letter-spacing:.2px;overflow:hidden}
 #recipeBar.ready{background:linear-gradient(90deg,rgba(255,90,60,.24),rgba(255,180,60,.1));
@@ -93,8 +93,8 @@ img{display:block}
 #recipeBar.ready .rr{color:#ffd479}
 @keyframes recipePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
 
-#board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);
-  gap:5px;height:clamp(196px,27.5vh,252px);padding-bottom:5px}
+#board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:5px;
+  flex:1 1 auto;min-height:0;max-height:330px;padding-bottom:5px}
 .card{position:relative;border-radius:9px;background:linear-gradient(160deg,#1a1329,#0b0813 70%);
   border:1px solid #2c2440;overflow:hidden;transition:transform .12s, box-shadow .2s}
 .card.empty{background:radial-gradient(circle at 50% 45%,rgba(90,70,140,.16),rgba(10,8,18,.5) 70%);
