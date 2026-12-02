@@ -1022,11 +1022,20 @@
         var synPool = ['flame', 'flame', 'frost', 'frost', 'angel', 'angel', 'shadow', 'shadow', 'storm', 'storm', 'apprentice', 'dragon'];
         for (var sj = 0; sj < 12; sj++) G.addUnit(synPool[sj], 2);
       }
-      if (q.indexOf('deal=1') >= 0) { G.gate = 30; G.runes = Math.max(G.runes, 12); }
+      if (q.indexOf('deal=1') >= 0) {
+        G.gate = 30; G.runes = Math.max(G.runes, 12);
+        setTimeout(function () {
+          if (G.deal) { G.deal.life = 60; G.deal.maxLife = 60; }
+          else { G.deal = { life: 60, maxLife: 60 }; G.dealCd = 0; }
+        }, 1200);
+      }
       if (q.indexOf('chest=1') >= 0) {
         setTimeout(function () {
           if (!G.chest) { G.chest = { x: 300, y: 190, life: 30, maxLife: 30, wob: 0 }; G.chestCount = 1; }
         }, 900);
+      }
+      if (q.indexOf('warn=1') >= 0 || q.indexOf('cutin=') >= 0 || q.indexOf('chest=1') >= 0 || q.indexOf('deal=1') >= 0) {
+        G.autoSummon = false; G.autoMerge = false;
       }
       var ms = /[?&]spin=(\d+(?:\.\d+)?)/.exec(q);
       if (ms) global.SPIN_DUR = Math.max(0.3, Math.min(20, parseFloat(ms[1])));

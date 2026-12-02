@@ -218,7 +218,9 @@ img{display:block}
 /* jackpot */
 #jackpot{z-index:70;background:radial-gradient(circle at 50% 45%,rgba(120,40,80,.55),rgba(4,3,8,.94) 62%)}
 #jackpot .rays{position:absolute;left:50%;top:45%;width:220vmax;height:220vmax;translate:-50% -50%;
-  background:conic-gradient(from 0deg,rgba(255,200,120,.22) 0 3deg,transparent 3deg 14deg);
+  background:conic-gradient(from 0deg,rgba(255,200,120,.16) 0 2deg,transparent 2deg 10deg);
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0 34%,rgba(0,0,0,.5) 46%,transparent 66%);
+  mask-image:radial-gradient(circle at 50% 50%,#000 0 34%,rgba(0,0,0,.5) 46%,transparent 66%);
   animation:spin 14s linear infinite;opacity:.8}
 #jackpot .inner{position:relative;text-align:center;padding:20px}
 #jackpot .tag{font-size:11px;letter-spacing:6px;color:#ffd479;margin-bottom:6px}

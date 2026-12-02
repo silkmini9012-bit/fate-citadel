@@ -218,7 +218,9 @@ img{display:block}
 /* jackpot */
 #jackpot{z-index:70;background:radial-gradient(circle at 50% 45%,rgba(120,40,80,.55),rgba(4,3,8,.94) 62%)}
 #jackpot .rays{position:absolute;left:50%;top:45%;width:220vmax;height:220vmax;translate:-50% -50%;
-  background:conic-gradient(from 0deg,rgba(255,200,120,.22) 0 3deg,transparent 3deg 14deg);
+  background:conic-gradient(from 0deg,rgba(255,200,120,.16) 0 2deg,transparent 2deg 10deg);
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0 34%,rgba(0,0,0,.5) 46%,transparent 66%);
+  mask-image:radial-gradient(circle at 50% 50%,#000 0 34%,rgba(0,0,0,.5) 46%,transparent 66%);
   animation:spin 14s linear infinite;opacity:.8}
 #jackpot .inner{position:relative;text-align:center;padding:20px}
 #jackpot .tag{font-size:11px;letter-spacing:6px;color:#ffd479;margin-bottom:6px}
@@ -3748,11 +3750,20 @@ img{display:block}
         var synPool = ['flame', 'flame', 'frost', 'frost', 'angel', 'angel', 'shadow', 'shadow', 'storm', 'storm', 'apprentice', 'dragon'];
         for (var sj = 0; sj < 12; sj++) G.addUnit(synPool[sj], 2);
       }
-      if (q.indexOf('deal=1') >= 0) { G.gate = 30; G.runes = Math.max(G.runes, 12); }
+      if (q.indexOf('deal=1') >= 0) {
+        G.gate = 30; G.runes = Math.max(G.runes, 12);
+        setTimeout(function () {
+          if (G.deal) { G.deal.life = 60; G.deal.maxLife = 60; }
+          else { G.deal = { life: 60, maxLife: 60 }; G.dealCd = 0; }
+        }, 1200);
+      }
       if (q.indexOf('chest=1') >= 0) {
         setTimeout(function () {
           if (!G.chest) { G.chest = { x: 300, y: 190, life: 30, maxLife: 30, wob: 0 }; G.chestCount = 1; }
         }, 900);
+      }
+      if (q.indexOf('warn=1') >= 0 || q.indexOf('cutin=') >= 0 || q.indexOf('chest=1') >= 0 || q.indexOf('deal=1') >= 0) {
+        G.autoSummon = false; G.autoMerge = false;
       }
       var ms = /[?&]spin=(\d+(?:\.\d+)?)/.exec(q);
       if (ms) global.SPIN_DUR = Math.max(0.3, Math.min(20, parseFloat(ms[1])));
