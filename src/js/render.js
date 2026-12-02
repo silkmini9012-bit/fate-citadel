@@ -399,7 +399,7 @@
     var p = F.slotPos(u.slot);
     var row = Math.floor(u.slot / 4);
     var myth = h.rarity >= 4;
-    var baseH = myth ? 86 : (u.rank >= 3 ? 74 : 66);
+    var baseH = myth ? 82 : (u.rank >= 3 ? 68 : 60);
     var bob = Math.sin(t * 2.2 + u.slot * 1.3) * 1.3;
     var lunge = u.atkAnim > 0 ? Math.sin((1 - u.atkAnim / 0.24) * Math.PI) * 7 : 0;
     var x = p.x + lunge, y = p.y + bob;
