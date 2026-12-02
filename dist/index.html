@@ -94,7 +94,7 @@ img{display:block}
 @keyframes recipePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45)}}
 
 #board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);gap:5px;
-  flex:1 1 auto;min-height:0;max-height:330px;padding-bottom:5px}
+  flex:1 1 auto;min-height:0;max-height:300px;padding-bottom:5px}
 .card{position:relative;border-radius:9px;background:linear-gradient(160deg,#1a1329,#0b0813 70%);
   border:1px solid #2c2440;overflow:hidden;transition:transform .12s, box-shadow .2s}
 .card.empty{background:radial-gradient(circle at 50% 45%,rgba(90,70,140,.16),rgba(10,8,18,.5) 70%);
@@ -106,7 +106,7 @@ img{display:block}
 .card.has{border-color:var(--rc,#5a4a80);box-shadow:0 0 0 1px rgba(0,0,0,.6), 0 0 10px -2px var(--rg,rgba(120,120,160,.5)) inset}
 .card.has::before{content:'';position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(circle at 50% 82%,rgba(255,255,255,.07),transparent 60%)}
-.card .art{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);height:62%;
+.card .art{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);height:70%;
   max-height:64px;width:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.8));image-rendering:auto;pointer-events:none}
 .card .nm{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:9.5px;color:#ddd3f0;
   white-space:nowrap;overflow:hidden;letter-spacing:-.2px;pointer-events:none}
@@ -157,7 +157,7 @@ img{display:block}
 .tut-target{position:relative;z-index:30;animation:tutPulse 1.1s infinite}
 @keyframes tutPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,220,120,.0),0 0 16px rgba(255,210,90,.5)}
   50%{box-shadow:0 0 0 4px rgba(255,220,120,.35),0 0 26px rgba(255,210,90,.85)}}
-#coach{position:absolute;left:8px;right:8px;bottom:8px;z-index:20;display:none;
+#coach{position:absolute;left:8px;right:8px;top:6px;z-index:20;display:none;
   background:linear-gradient(160deg,rgba(28,20,44,.97),rgba(14,10,24,.97));
   border:1px solid #6b5390;border-radius:10px;padding:8px 10px;box-shadow:0 8px 26px rgba(0,0,0,.7),0 0 18px rgba(150,90,255,.3)}
 #coach.show{display:block;animation:coachIn .25s ease-out}
@@ -595,7 +595,7 @@ img{display:block}
   var STAGE = { w: 390, h: 312, gateX: 84, enemyY: 166, bossY: 174 };
   function slotPos(slot) {
     var row = Math.floor(slot / 4), col = slot % 4;
-    return { x: 100 + col * 74, y: 232 + row * 37 };
+    return { x: 100 + col * 74, y: 228 + row * 38 };
   }
   function rankPower(rank) { return 1 + 0.9 * (Math.max(1, rank) - 1); }
   function unitRarity(u) {
@@ -1597,9 +1597,10 @@ img{display:block}
     // wall / bridge band
     var wallTop = 108, wallFoot = 180;
     var wg = x.createLinearGradient(0, wallTop, 0, wallFoot);
-    wg.addColorStop(0, '#2a2434');
-    wg.addColorStop(0.55, '#221d2c');
-    wg.addColorStop(1, '#171320');
+    wg.addColorStop(0, '#3b3349');
+    wg.addColorStop(0.35, '#302940');
+    wg.addColorStop(0.8, '#221d30');
+    wg.addColorStop(1, '#191423');
     x.fillStyle = wg;
     x.beginPath();
     x.moveTo(0, wallTop + 2); x.lineTo(W, wallTop - 6); x.lineTo(W, wallFoot); x.lineTo(0, wallFoot + 8);
@@ -1612,11 +1613,17 @@ img{display:block}
     x.closePath(); x.clip();
     for (var row = 0; row < 4; row++) {
       var yy = wallTop + 10 + row * 18;
-      x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1;
+      x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = 1;
       x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy - 6); x.stroke();
       for (var bx = (row % 2) * 21; bx < W; bx += 42) {
         x.beginPath(); x.moveTo(bx, yy); x.lineTo(bx - 4, yy + 18); x.stroke();
       }
+    }
+    // stone highlights
+    for (var hx = 6; hx < W; hx += 42) {
+      x.fillStyle = 'rgba(150,140,190,.07)';
+      x.fillRect(hx, wallTop + 12, 36, 1);
+      x.fillRect(hx + 10, wallTop + 30, 34, 1);
     }
     // faint top light
     var lg = x.createLinearGradient(0, wallTop, 0, wallTop + 16);
@@ -1675,6 +1682,13 @@ img{display:block}
       x.stroke();
     }
     x.restore();
+
+    // formation rim light
+    var fl2 = x.createLinearGradient(0, 196, 0, 312);
+    fl2.addColorStop(0, 'rgba(120,90,200,0)');
+    fl2.addColorStop(0.45, 'rgba(110,80,190,.10)');
+    fl2.addColorStop(1, 'rgba(80,50,140,0)');
+    x.fillStyle = fl2; x.fillRect(0, 190, W, 122);
 
     // wall foot shadow
     var sg = x.createLinearGradient(0, 176, 0, 208);
@@ -1821,7 +1835,7 @@ img{display:block}
     var p = F.slotPos(u.slot);
     var row = Math.floor(u.slot / 4);
     var myth = h.rarity >= 4;
-    var baseH = myth ? 62 : (u.rank >= 3 ? 52 : 46);
+    var baseH = myth ? 74 : (u.rank >= 3 ? 60 : 54);
     var bob = Math.sin(t * 2.2 + u.slot * 1.3) * 1.3;
     var lunge = u.atkAnim > 0 ? Math.sin((1 - u.atkAnim / 0.24) * Math.PI) * 7 : 0;
     var x = p.x + lunge, y = p.y + bob;

@@ -141,9 +141,10 @@
     // wall / bridge band
     var wallTop = 108, wallFoot = 180;
     var wg = x.createLinearGradient(0, wallTop, 0, wallFoot);
-    wg.addColorStop(0, '#2a2434');
-    wg.addColorStop(0.55, '#221d2c');
-    wg.addColorStop(1, '#171320');
+    wg.addColorStop(0, '#3b3349');
+    wg.addColorStop(0.35, '#302940');
+    wg.addColorStop(0.8, '#221d30');
+    wg.addColorStop(1, '#191423');
     x.fillStyle = wg;
     x.beginPath();
     x.moveTo(0, wallTop + 2); x.lineTo(W, wallTop - 6); x.lineTo(W, wallFoot); x.lineTo(0, wallFoot + 8);
@@ -156,11 +157,17 @@
     x.closePath(); x.clip();
     for (var row = 0; row < 4; row++) {
       var yy = wallTop + 10 + row * 18;
-      x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 1;
+      x.strokeStyle = 'rgba(0,0,0,.5)'; x.lineWidth = 1;
       x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy - 6); x.stroke();
       for (var bx = (row % 2) * 21; bx < W; bx += 42) {
         x.beginPath(); x.moveTo(bx, yy); x.lineTo(bx - 4, yy + 18); x.stroke();
       }
+    }
+    // stone highlights
+    for (var hx = 6; hx < W; hx += 42) {
+      x.fillStyle = 'rgba(150,140,190,.07)';
+      x.fillRect(hx, wallTop + 12, 36, 1);
+      x.fillRect(hx + 10, wallTop + 30, 34, 1);
     }
     // faint top light
     var lg = x.createLinearGradient(0, wallTop, 0, wallTop + 16);
@@ -219,6 +226,13 @@
       x.stroke();
     }
     x.restore();
+
+    // formation rim light
+    var fl2 = x.createLinearGradient(0, 196, 0, 312);
+    fl2.addColorStop(0, 'rgba(120,90,200,0)');
+    fl2.addColorStop(0.45, 'rgba(110,80,190,.10)');
+    fl2.addColorStop(1, 'rgba(80,50,140,0)');
+    x.fillStyle = fl2; x.fillRect(0, 190, W, 122);
 
     // wall foot shadow
     var sg = x.createLinearGradient(0, 176, 0, 208);
@@ -365,7 +379,7 @@
     var p = F.slotPos(u.slot);
     var row = Math.floor(u.slot / 4);
     var myth = h.rarity >= 4;
-    var baseH = myth ? 62 : (u.rank >= 3 ? 52 : 46);
+    var baseH = myth ? 74 : (u.rank >= 3 ? 60 : 54);
     var bob = Math.sin(t * 2.2 + u.slot * 1.3) * 1.3;
     var lunge = u.atkAnim > 0 ? Math.sin((1 - u.atkAnim / 0.24) * Math.PI) * 7 : 0;
     var x = p.x + lunge, y = p.y + bob;
