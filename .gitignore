@@ -1,0 +1,5 @@
+src/assets/raw/
+src/assets/_qa_sheet.png
+src/assets/_tint.png
+__pycache__/
+*.pyc
